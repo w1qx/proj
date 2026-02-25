@@ -1,0 +1,38 @@
+[Unit]
+Description=Drone Edge AI — Security Processing Pipeline
+Documentation=https://github.com/your-org/drone-edge-ai
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=droneai
+Group=droneai
+WorkingDirectory=/opt/edge
+ExecStart=/opt/edge/.venv/bin/python -m src.main --config /opt/edge/config/default.yaml
+Restart=always
+RestartSec=5
+
+# Resource limits
+MemoryMax=1G
+CPUQuota=80%
+
+# Watchdog
+WatchdogSec=60
+
+# Security
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/edge/data /opt/edge/logs
+PrivateTmp=yes
+
+# Camera access
+SupplementaryGroups=video
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=drone-edge
+
+[Install]
+WantedBy=multi-user.target

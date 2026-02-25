@@ -1,0 +1,152 @@
+# ═══════════════════════════════════════════════════════════
+#  Drone Edge AI — Default Configuration
+# ═══════════════════════════════════════════════════════════
+
+# ── Drone Identity ────────────────────────────────────────
+drone:
+  id: "00000000-0000-0000-0000-000000000001"   # UUID — match backend registration
+  name: "Falcon-01"
+  serial: "FLC-2024-001"
+
+# ── Camera ────────────────────────────────────────────────
+camera:
+  device: "/dev/video0"         # V4L2 device
+  width: 640
+  height: 480
+  fps: 30
+  format: "MJPG"               # MJPG or YUYV
+  auto_exposure: true
+  buffer_size: 90               # Ring buffer frames (~3 sec at 30fps)
+  # For simulator mode — set to a video file path
+  simulate: null                # e.g. "tests/fixtures/sample.mp4"
+
+# ── Detection ─────────────────────────────────────────────
+detector:
+  backend: "onnx"               # onnx | tflite | hailo
+  model_path: "models/yolov8n.onnx"
+  input_size: [640, 640]
+  confidence_threshold: 0.35
+  nms_threshold: 0.45
+  classes:
+    - person
+    - vehicle
+    - fire
+    - smoke
+    - weapon
+  # Backend-specific
+  tflite:
+    delegate: "cpu"             # cpu | edgetpu
+    num_threads: 4
+  hailo:
+    hef_path: "models/yolov8n.hef"
+    device_id: null
+  onnx:
+    providers: ["CPUExecutionProvider"]  # or CUDAExecutionProvider
+
+# ── Tracker ───────────────────────────────────────────────
+tracker:
+  enabled: true
+  max_age: 30                   # Frames before track is deleted
+  min_hits: 3                   # Minimum detections before track confirmed
+  iou_threshold: 0.3
+  high_threshold: 0.6           # ByteTrack high-confidence threshold
+  low_threshold: 0.1            # ByteTrack low-confidence threshold
+
+# ── Decision Engine (Threat Rules) ────────────────────────
+rules:
+  battery_threshold: 20         # percent → OPERATIONAL alert
+  crowd_threshold: 5            # persons in frame → HIGH alert
+  fire_types: ["fire", "smoke"]
+  weapon_types: ["weapon"]
+  vehicle_allowed_start: "06:00"
+  vehicle_allowed_end: "22:00"
+  cooldown_seconds: 300         # Per rule-type dedup cooldown
+  geofences: []                 # List of GeoJSON features
+  # Example geofence:
+  # - name: "Restricted Zone Alpha"
+  #   geometry:
+  #     type: Polygon
+  #     coordinates:
+  #       - [[55.27, 25.20], [55.28, 25.20], [55.28, 25.21], [55.27, 25.21], [55.27, 25.20]]
+
+# ── GPS / Telemetry Source ────────────────────────────────
+gps:
+  source: "serial"              # serial | gpsd | mock
+  port: "/dev/ttyACM0"
+  baud: 9600
+  mock_lat: 25.276987
+  mock_lon: 55.296249
+  mock_alt: 120.0
+
+# ── Backend Communication ─────────────────────────────────
+backend:
+  base_url: "http://localhost:8000"
+  telemetry_endpoint: "/api/v1/drone/telemetry"
+  batch_endpoint: "/api/v1/drone/telemetry/batch"
+  media_upload_endpoint: "/api/v1/media/upload"
+  ws_alerts_url: "ws://localhost:8000/ws/alerts"
+  auth:
+    username: "admin"
+    password: "admin123!"
+    token: null                 # Pre-set JWT (overrides login)
+  retry:
+    max_attempts: 5
+    base_delay: 1.0             # seconds
+    max_delay: 60.0
+    backoff_factor: 2.0
+  telemetry_interval: 1.0       # seconds between telemetry posts
+  batch_size: 10                # items per batch upload
+
+# ── Offline Cache ─────────────────────────────────────────
+offline:
+  db_path: "data/offline_cache.db"
+  max_size_mb: 500
+  drain_interval: 30            # seconds between drain attempts
+
+# ── Streaming ────────────────────────────────────────────
+stream:
+  enabled: true
+  rtsp_port: 8554
+  rtsp_path: "/live"
+  overlay:
+    show_bbox: true
+    show_labels: true
+    show_confidence: true
+    show_tracker_id: true
+    show_threats: true
+    font_scale: 0.5
+    bbox_thickness: 2
+
+# ── Media / Upload ────────────────────────────────────────
+media:
+  snapshot_dir: "data/snapshots"
+  clip_dir: "data/clips"
+  max_cache_mb: 1000
+  clip_duration: 10             # seconds
+  clip_fps: 15
+  upload_on_alert: true         # Auto-upload evidence on alert
+
+# ── Health Monitor ────────────────────────────────────────
+health:
+  check_interval: 5             # seconds
+  temp_warning: 75              # °C — start throttling
+  temp_critical: 85             # °C — reduce to minimum FPS
+  min_fps: 5                    # Floor when throttling
+  memory_warning_percent: 85
+  battery_warning: 20           # percent
+  battery_critical: 10          # percent → return-to-home
+  health_port: 8081             # Local health-check HTTP port
+
+# ── Flight Controller (MAVLink stub) ─────────────────────
+flight:
+  enabled: false
+  connection: "serial:///dev/ttyAMA0:57600"
+  rtl_on_critical_battery: true
+
+# ── Logging ───────────────────────────────────────────────
+logging:
+  level: "INFO"                 # DEBUG | INFO | WARNING | ERROR
+  format: "json"               # json | console
+  file: "logs/drone-edge.log"
+  max_size_mb: 50
+  backup_count: 5

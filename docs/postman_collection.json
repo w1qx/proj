@@ -1,0 +1,293 @@
+{
+    "info": {
+        "name": "Drone Security Platform API",
+        "description": "Production-ready drone security monitoring backend",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000"
+        },
+        {
+            "key": "access_token",
+            "value": ""
+        },
+        {
+            "key": "drone_id",
+            "value": ""
+        },
+        {
+            "key": "mission_id",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "name": "Health",
+            "item": [
+                {
+                    "name": "Liveness",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/health"
+                    }
+                },
+                {
+                    "name": "Readiness",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/ready"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Authentication",
+            "item": [
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/v1/auth/login",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"username\": \"admin\", \"password\": \"admin123!\"}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var json = pm.response.json(); pm.collectionVariables.set('access_token', json.access_token);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Register User",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/v1/auth/register",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"username\": \"operator1\", \"email\": \"op@test.com\", \"password\": \"securepass1\", \"role\": \"operator\"}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Drones",
+            "item": [
+                {
+                    "name": "List Drones",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/v1/drones",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Register Drone",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/v1/drones",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\": \"Falcon-01\", \"serial_number\": \"FLC-001\", \"facility_id\": \"alpha\", \"region\": \"north\"}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Telemetry",
+            "item": [
+                {
+                    "name": "Ingest Telemetry",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/v1/drone/telemetry",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"drone_id\": \"{{drone_id}}\", \"timestamp\": \"2024-01-15T12:00:00Z\", \"gps\": {\"lat\": 25.27, \"lon\": 55.29, \"alt\": 100}, \"battery_level\": 85, \"detections\": [{\"type\": \"person\", \"confidence\": 0.9}]}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Missions",
+            "item": [
+                {
+                    "name": "Start Mission",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/v1/missions/start",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"drone_id\": \"{{drone_id}}\"}"
+                        }
+                    }
+                },
+                {
+                    "name": "End Mission",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/v1/missions/{{mission_id}}/end",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"notes\": \"Completed\"}"
+                        }
+                    }
+                },
+                {
+                    "name": "Mission Report",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/v1/missions/{{mission_id}}/report",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Alerts",
+            "item": [
+                {
+                    "name": "List Alerts",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/alerts?page=1&page_size=50",
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "page_size",
+                                    "value": "50"
+                                }
+                            ]
+                        },
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Acknowledge Alert",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{base_url}}/api/v1/alerts/{{alert_id}}/acknowledge",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"notes\": \"Reviewed and resolved\"}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Statistics",
+            "item": [
+                {
+                    "name": "Get Statistics",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/v1/statistics?period=daily",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

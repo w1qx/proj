@@ -1,0 +1,189 @@
+{
+    "telemetry_example": {
+        "description": "Single telemetry payload matching POST /api/v1/drone/telemetry",
+        "payload": {
+            "drone_id": "00000000-0000-0000-0000-000000000001",
+            "timestamp": "2024-01-15T12:00:00.000Z",
+            "gps": {
+                "lat": 25.276987,
+                "lon": 55.296249,
+                "alt": 120.5,
+                "hdop": 0.8
+            },
+            "battery_level": 78.5,
+            "velocity": 15.2,
+            "heading": 270.0,
+            "detections": [
+                {
+                    "type": "person",
+                    "confidence": 0.94,
+                    "bbox": {
+                        "x": 120,
+                        "y": 80,
+                        "w": 60,
+                        "h": 150
+                    }
+                },
+                {
+                    "type": "vehicle",
+                    "confidence": 0.88,
+                    "bbox": {
+                        "x": 300,
+                        "y": 200,
+                        "w": 180,
+                        "h": 120
+                    }
+                }
+            ]
+        }
+    },
+    "batch_telemetry_example": {
+        "description": "Batch telemetry matching POST /api/v1/drone/telemetry/batch",
+        "payload": {
+            "items": [
+                {
+                    "drone_id": "00000000-0000-0000-0000-000000000001",
+                    "timestamp": "2024-01-15T12:00:00.000Z",
+                    "gps": {
+                        "lat": 25.276987,
+                        "lon": 55.296249,
+                        "alt": 120.5
+                    },
+                    "battery_level": 78.5,
+                    "detections": []
+                },
+                {
+                    "drone_id": "00000000-0000-0000-0000-000000000001",
+                    "timestamp": "2024-01-15T12:00:01.000Z",
+                    "gps": {
+                        "lat": 25.277000,
+                        "lon": 55.296300,
+                        "alt": 120.6
+                    },
+                    "battery_level": 78.4,
+                    "detections": [
+                        {
+                            "type": "person",
+                            "confidence": 0.91
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "alert_examples": {
+        "fire": {
+            "rule_type": "fire_detected",
+            "severity": "CRITICAL",
+            "title": "Fire/smoke detected",
+            "description": "1 fire/smoke detection(s).",
+            "evidence": {
+                "count": 1,
+                "max_confidence": 0.97,
+                "bboxes": [
+                    [
+                        100,
+                        200,
+                        300,
+                        400
+                    ]
+                ]
+            },
+            "timestamp": "2024-01-15T12:00:05.000Z",
+            "drone_id": "00000000-0000-0000-0000-000000000001",
+            "gps": {
+                "lat": 25.276987,
+                "lon": 55.296249,
+                "alt": 120.0
+            }
+        },
+        "weapon": {
+            "rule_type": "weapon_detected",
+            "severity": "CRITICAL",
+            "title": "Weapon-like object detected",
+            "description": "Weapon detected with conf 0.92.",
+            "evidence": {
+                "count": 1,
+                "max_confidence": 0.92,
+                "bboxes": [
+                    [
+                        150,
+                        100,
+                        220,
+                        280
+                    ]
+                ]
+            },
+            "timestamp": "2024-01-15T12:01:00.000Z",
+            "drone_id": "00000000-0000-0000-0000-000000000001",
+            "gps": {
+                "lat": 25.277100,
+                "lon": 55.296400,
+                "alt": 118.0
+            }
+        },
+        "crowd": {
+            "rule_type": "crowd_detected",
+            "severity": "HIGH",
+            "title": "Crowd detected: 8 persons",
+            "description": "8 persons in frame (threshold: 5).",
+            "evidence": {
+                "person_count": 8,
+                "threshold": 5,
+                "tracker_ids": [
+                    1,
+                    2,
+                    3,
+                    5,
+                    7,
+                    9,
+                    10,
+                    12
+                ]
+            },
+            "timestamp": "2024-01-15T12:02:00.000Z",
+            "drone_id": "00000000-0000-0000-0000-000000000001",
+            "gps": {
+                "lat": 25.277200,
+                "lon": 55.296500,
+                "alt": 115.0
+            }
+        },
+        "battery": {
+            "rule_type": "battery_low",
+            "severity": "OPERATIONAL",
+            "title": "Low battery: 15.0%",
+            "description": "Battery at 15.0%, below threshold 20%.",
+            "evidence": {
+                "battery_level": 15.0,
+                "threshold": 20
+            },
+            "timestamp": "2024-01-15T12:10:00.000Z",
+            "drone_id": "00000000-0000-0000-0000-000000000001",
+            "gps": {
+                "lat": 25.276900,
+                "lon": 55.296200,
+                "alt": 110.0
+            }
+        },
+        "geofence": {
+            "rule_type": "geofence_violation",
+            "severity": "HIGH",
+            "title": "Inside restricted zone: Restricted Zone Alpha",
+            "description": "Detection at (25.277000, 55.296300) inside restricted area.",
+            "evidence": {
+                "lat": 25.277000,
+                "lon": 55.296300,
+                "zone_name": "Restricted Zone Alpha",
+                "detection_count": 3
+            },
+            "timestamp": "2024-01-15T12:05:00.000Z",
+            "drone_id": "00000000-0000-0000-0000-000000000001",
+            "gps": {
+                "lat": 25.277000,
+                "lon": 55.296300,
+                "alt": 120.0
+            }
+        }
+    }
+}

@@ -1,0 +1,195 @@
+# ═══════════════════════════════════════════════════════════
+#  Drone Edge AI — LAPTOP SIMULATOR CONFIG
+#  Run on Mac/Linux with webcam to test before Pi deployment
+# ═══════════════════════════════════════════════════════════
+
+drone:
+  id: "00000000-0000-0000-0000-000000000001"
+  name: "Falcon-Sim-Laptop"
+  serial: "SIM-LAPTOP-001"
+
+camera:
+  device: "0"                   # Laptop webcam (integer index)
+  width: 640
+  height: 480
+  fps: 30
+  format: "MJPG"
+  auto_exposure: true
+  buffer_size: 60
+  simulate: null                # Set to a video path if no webcam
+
+detector:
+  backend: "onnx"
+  model_path: "models/yolov8n.onnx"
+  input_size: [640, 640]
+  confidence_threshold: 0.35
+  nms_threshold: 0.45
+  # Full COCO 80 classes (matches YOLOv8n pretrained model)
+  classes:
+    - person
+    - bicycle
+    - car
+    - motorcycle
+    - airplane
+    - bus
+    - train
+    - truck
+    - boat
+    - traffic light
+    - fire hydrant
+    - stop sign
+    - parking meter
+    - bench
+    - bird
+    - cat
+    - dog
+    - horse
+    - sheep
+    - cow
+    - elephant
+    - bear
+    - zebra
+    - giraffe
+    - backpack
+    - umbrella
+    - handbag
+    - tie
+    - suitcase
+    - frisbee
+    - skis
+    - snowboard
+    - sports ball
+    - kite
+    - baseball bat
+    - baseball glove
+    - skateboard
+    - surfboard
+    - tennis racket
+    - bottle
+    - wine glass
+    - cup
+    - fork
+    - knife
+    - spoon
+    - bowl
+    - banana
+    - apple
+    - sandwich
+    - orange
+    - broccoli
+    - carrot
+    - hot dog
+    - pizza
+    - donut
+    - cake
+    - chair
+    - couch
+    - potted plant
+    - bed
+    - dining table
+    - toilet
+    - tv
+    - laptop
+    - mouse
+    - remote
+    - keyboard
+    - cell phone
+    - microwave
+    - oven
+    - toaster
+    - sink
+    - refrigerator
+    - book
+    - clock
+    - vase
+    - scissors
+    - teddy bear
+    - hair drier
+    - toothbrush
+  onnx:
+    providers: ["CPUExecutionProvider"]
+
+tracker:
+  enabled: true
+  max_age: 30
+  min_hits: 3
+  iou_threshold: 0.3
+  high_threshold: 0.5
+  low_threshold: 0.1
+
+rules:
+  battery_threshold: 20
+  crowd_threshold: 3            # Lower for testing
+  fire_types: ["fire", "smoke"]
+  weapon_types: ["knife", "scissors"]   # Use COCO objects for testing
+  vehicle_allowed_start: "06:00"
+  vehicle_allowed_end: "22:00"
+  cooldown_seconds: 15          # Short cooldown for demo
+  geofences: []
+
+gps:
+  source: "mock"
+  mock_lat: 25.276987
+  mock_lon: 55.296249
+  mock_alt: 120.0
+
+backend:
+  base_url: "http://localhost:8000"
+  telemetry_endpoint: "/api/v1/drone/telemetry"
+  batch_endpoint: "/api/v1/drone/telemetry/batch"
+  media_upload_endpoint: "/api/v1/media/upload"
+  ws_alerts_url: "ws://localhost:8000/ws/alerts"
+  auth:
+    username: "admin"
+    password: "admin123!"
+    token: null
+  retry:
+    max_attempts: 2
+    base_delay: 1.0
+    max_delay: 5.0
+    backoff_factor: 2.0
+  telemetry_interval: 2.0
+  batch_size: 5
+
+offline:
+  db_path: "data/offline_cache.db"
+  max_size_mb: 200
+  drain_interval: 15
+
+stream:
+  enabled: true
+  rtsp_port: 8554
+  rtsp_path: "/live"
+  overlay:
+    show_bbox: true
+    show_labels: true
+    show_confidence: true
+    show_tracker_id: true
+    show_threats: true
+    font_scale: 0.6
+    bbox_thickness: 2
+
+media:
+  snapshot_dir: "data/snapshots"
+  clip_dir: "data/clips"
+  max_cache_mb: 500
+  clip_duration: 10
+  clip_fps: 15
+  upload_on_alert: false
+
+health:
+  check_interval: 10
+  temp_warning: 85
+  temp_critical: 95
+  min_fps: 5
+  memory_warning_percent: 90
+  battery_warning: 20
+  battery_critical: 10
+  health_port: 8081
+
+logging:
+  level: "INFO"
+  format: "console"
+  file: "logs/drone-edge.log"
+  max_size_mb: 20
+  backup_count: 3
