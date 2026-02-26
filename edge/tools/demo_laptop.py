@@ -9,12 +9,10 @@ This is a standalone laptop demo that:
   4. Evaluates threat rules
   5. Shows live annotated video in an OpenCV window
   6. Logs detections and tracks to console
-  7. Optionally sends telemetry to the backend
-
-No Raspberry Pi, GStreamer, or accelerator needed.
+  7. Sends telemetry + alerts to the backend (unless --no-backend)
 
 Usage:
-    python tools/demo_laptop.py                           # Webcam
+    python tools/demo_laptop.py                           # Webcam + backend
     python tools/demo_laptop.py --video tests/sample.mp4  # Video file
     python tools/demo_laptop.py --no-backend              # Skip backend comms
     python tools/demo_laptop.py --record output.mp4       # Record session
@@ -26,8 +24,10 @@ import argparse
 import asyncio
 import logging
 import sys
+import threading
 import time
 from collections import deque
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Add project root to path
@@ -59,11 +59,129 @@ SEVERITY_EMOJI = {
 }
 
 
+class BackendSender:
+    """Async sender that posts telemetry and alerts to the backend."""
+
+    def __init__(self, config):
+        import queue as _queue_mod
+        self.cfg = config.backend
+        self.drone_id = config.drone.id
+        self.gps = config.gps
+        self._token = None
+        self._token_expires = 0
+        self._queue = _queue_mod.Queue(maxsize=100)
+        self._running = False
+
+    async def start(self):
+        """Background task that drains the queue and sends to backend."""
+        import queue as _queue_mod
+        import httpx
+        import websockets
+        
+        self._running = True
+        self._client = httpx.AsyncClient(
+            base_url=self.cfg.base_url,
+            timeout=httpx.Timeout(15.0, connect=5.0),
+        )
+
+        # Authenticate first
+        await self._login()
+
+        logger.info("📡 Backend sender started — sending to %s", self.cfg.base_url)
+
+        ws = None
+        
+        while self._running:
+            try:
+                payload_type, payload = self._queue.get(timeout=1.0)
+            except _queue_mod.Empty:
+                continue
+
+            try:
+                if payload_type == "telemetry":
+                    await self._post(self.cfg.telemetry_endpoint, payload)
+                elif payload_type == "alert":
+                    await self._post(self.cfg.telemetry_endpoint, payload)
+                elif payload_type == "video_frame":
+                    import websockets
+                    if ws is None:
+                        try:
+                            current_ws_url = self.cfg.base_url.replace("http://", "ws://").replace("https://", "wss://")
+                            current_ws_url = f"{current_ws_url}/ws/video?role=edge&drone_id={self.drone_id}&token={self._token}"
+                            ws = await websockets.connect(current_ws_url)
+                        except Exception as e:
+                            logger.debug("Failed to connect WS: %s", e)
+                            continue
+                    
+                    if ws:
+                        try:
+                            await ws.send(payload)
+                        except websockets.exceptions.ConnectionClosed:
+                            ws = None
+                        except Exception as e:
+                            ws = None
+                            logger.warning("WS send error: %s", e)
+                        
+            except Exception as e:
+                logger.warning("Backend send failed: %s", e)
+
+        if ws:
+            try:
+                await ws.close()
+            except Exception:
+                pass
+        await self._client.aclose()
+
+    async def _login(self):
+        try:
+            resp = await self._client.post(
+                "/api/v1/auth/login",
+                json={
+                    "username": self.cfg.auth.username,
+                    "password": self.cfg.auth.password,
+                },
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            self._token = data["access_token"]
+            self._token_expires = time.time() + data.get("expires_in", 1800) - 60
+            logger.info("✅ Authenticated with backend")
+        except Exception as e:
+            logger.error("❌ Backend auth failed: %s", e)
+
+    async def _post(self, endpoint: str, payload: dict):
+        if self._token and time.time() >= self._token_expires:
+            await self._login()
+
+        headers = {}
+        if self._token:
+            headers["Authorization"] = f"Bearer {self._token}"
+
+        resp = await self._client.post(endpoint, json=payload, headers=headers)
+        if resp.status_code == 401:
+            await self._login()
+            headers["Authorization"] = f"Bearer {self._token}"
+            resp = await self._client.post(endpoint, json=payload, headers=headers)
+        resp.raise_for_status()
+        return resp.json()
+
+    def enqueue(self, payload_type: str, payload: dict):
+        """Thread-safe enqueue from the OpenCV loop."""
+        import queue as _queue_mod
+        try:
+            self._queue.put_nowait((payload_type, payload))
+        except _queue_mod.Full:
+            pass  # Drop if queue is full
+
+    def stop(self):
+        self._running = False
+
+
 class LaptopDemo:
     """Live laptop demo with OpenCV window."""
 
     def __init__(self, config_path: str, video_path: str = None,
-                 record_path: str = None, no_backend: bool = True):
+                 record_path: str = None, no_backend: bool = False):
         self.config = load_config(config_path)
 
         # Override for laptop
@@ -78,12 +196,16 @@ class LaptopDemo:
         self.tracker = None
         self.decision_engine = DecisionEngine(self.config.rules)
 
+        # Backend sender
+        self.sender = None if no_backend else BackendSender(self.config)
+
         # Stats
         self._frame_count = 0
         self._fps_times: deque = deque(maxlen=60)
         self._total_detections = 0
         self._total_tracks = 0
         self._total_threats = 0
+        self._sent_to_backend = 0
 
     def run(self) -> None:
         """Main demo loop with OpenCV window."""
@@ -91,6 +213,7 @@ class LaptopDemo:
         logger.info("  🚁 Drone Edge AI — Laptop Demo")
         logger.info("═══════════════════════════════════════════")
         logger.info("Config: %s", self.config.drone.name)
+        logger.info("Backend: %s", "DISABLED" if self.no_backend else self.config.backend.base_url)
 
         # Load detector
         logger.info("Loading detector: %s → %s",
@@ -105,6 +228,18 @@ class LaptopDemo:
         # Init tracker
         if self.config.tracker.enabled:
             self.tracker = ByteTracker(self.config.tracker)
+
+        # Start backend sender in background thread
+        sender_thread = None
+        loop = None
+        if self.sender:
+            loop = asyncio.new_event_loop()
+            sender_thread = threading.Thread(
+                target=lambda: loop.run_until_complete(self.sender.start()),
+                daemon=True,
+            )
+            sender_thread.start()
+            time.sleep(1)  # Give it a moment to authenticate
 
         # Open camera
         source = self.config.camera.simulate or int(self.config.camera.device)
@@ -144,6 +279,8 @@ class LaptopDemo:
 
         rules_enabled = True
         mock_battery = 85.0  # Simulated battery
+        last_telemetry_time = 0.0
+        telemetry_interval = 2.0  # Send to backend every 2 seconds
 
         try:
             while True:
@@ -187,6 +324,54 @@ class LaptopDemo:
                             emoji, t.severity, t.rule_type, t.title,
                         )
 
+                        # Send alert to backend
+                        if self.sender:
+                            self.sender.enqueue("alert", {
+                                "drone_id": self.config.drone.id,
+                                "rule_type": t.rule_type,
+                                "severity": t.severity,
+                                "title": t.title,
+                                "description": t.description,
+                                "evidence": t.evidence,
+                                "timestamp": datetime.now(timezone.utc).isoformat(),
+                                "gps": {
+                                    "lat": self.config.gps.mock_lat,
+                                    "lon": self.config.gps.mock_lon,
+                                    "alt": self.config.gps.mock_alt,
+                                },
+                            })
+
+                # ── Send telemetry to backend periodically ──
+                now = time.time()
+                if self.sender and (now - last_telemetry_time) >= telemetry_interval:
+                    last_telemetry_time = now
+                    telemetry_payload = {
+                        "drone_id": self.config.drone.id,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "gps": {
+                            "lat": self.config.gps.mock_lat,
+                            "lon": self.config.gps.mock_lon,
+                            "alt": self.config.gps.mock_alt,
+                        },
+                        "battery_level": round(mock_battery, 1),
+                        "velocity": 0.0,
+                        "heading": 0.0,
+                        "detections": [
+                            {
+                                "type": d.class_name,
+                                "confidence": round(d.confidence, 3),
+                                "bbox": {
+                                    "x": int(d.bbox[0]), "y": int(d.bbox[1]),
+                                    "w": int(d.bbox[2] - d.bbox[0]),
+                                    "h": int(d.bbox[3] - d.bbox[1]),
+                                },
+                            }
+                            for d in detections
+                        ],
+                    }
+                    self.sender.enqueue("telemetry", telemetry_payload)
+                    self._sent_to_backend += 1
+
                 # ── Annotate frame ──
                 annotated = draw_detections(
                     frame, detections, tracks, threats,
@@ -212,6 +397,15 @@ class LaptopDemo:
                 # Show
                 cv2.imshow(window_name, annotated)
 
+                # Send video frame to backend
+                if self.sender:
+                    # Encode to JPEG to save bandwidth
+                    ret_enc, buffer = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 60])
+                    if ret_enc:
+                        import base64
+                        b64_frame = base64.b64encode(buffer).decode('utf-8')
+                        self.sender.enqueue("video_frame", f"data:image/jpeg;base64,{b64_frame}")
+
                 # Keyboard input
                 key = cv2.waitKey(1) & 0xFF
                 if key == ord("q") or key == 27:  # q or ESC
@@ -235,13 +429,15 @@ class LaptopDemo:
 
                 # Periodic stats
                 if self._frame_count % 150 == 0:
+                    backend_info = f" | Sent: {self._sent_to_backend}" if self.sender else ""
                     logger.info(
                         "📊 Frame %d | FPS: %.1f | Detections: %d total | "
-                        "Tracks: %d total | Threats: %d total",
+                        "Tracks: %d total | Threats: %d total%s",
                         self._frame_count, fps,
                         self._total_detections,
                         self._total_tracks,
                         self._total_threats,
+                        backend_info,
                     )
 
         except KeyboardInterrupt:
@@ -251,6 +447,8 @@ class LaptopDemo:
             if recorder:
                 recorder.release()
             cv2.destroyAllWindows()
+            if self.sender:
+                self.sender.stop()
 
             self._print_summary()
 
@@ -262,13 +460,15 @@ class LaptopDemo:
         bar_h = 35
         cv2.rectangle(frame, (0, h - bar_h), (w, h), (40, 40, 40), -1)
 
+        backend_status = "OFF" if self.no_backend else f"ON({self._sent_to_backend})"
         text_parts = [
             f"FPS:{fps:.0f}",
             f"Det:{det_count}",
             f"Trk:{track_count}",
             f"Rules:{'ON' if rules_on else 'OFF'}",
             f"Bat:{battery:.0f}%",
-            "Press Q to quit | S=snap | R=reset | T=toggle rules",
+            f"API:{backend_status}",
+            "Q=quit S=snap R=reset T=toggle",
         ]
         text = "  │  ".join(text_parts)
 
@@ -286,6 +486,8 @@ class LaptopDemo:
         logger.info("  Total detections: %d", self._total_detections)
         logger.info("  Total tracks:     %d", self._total_tracks)
         logger.info("  Total threats:    %d", self._total_threats)
+        if self.sender:
+            logger.info("  Telemetry sent:   %d", self._sent_to_backend)
         if self._fps_times:
             avg_fps = len(self._fps_times) / sum(self._fps_times)
             logger.info("  Average FPS:      %.1f", avg_fps)
@@ -298,8 +500,9 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python tools/demo_laptop.py                        # Webcam live
+  python tools/demo_laptop.py                        # Webcam + backend
   python tools/demo_laptop.py --video sample.mp4     # From video file
+  python tools/demo_laptop.py --no-backend           # Skip backend comms
   python tools/demo_laptop.py --record session.mp4   # Record output
   python tools/demo_laptop.py --config config/laptop.yaml
         """,
@@ -322,8 +525,8 @@ Examples:
     parser.add_argument(
         "--no-backend",
         action="store_true",
-        default=True,
-        help="Skip backend communication (default for demo)",
+        default=False,
+        help="Skip backend communication",
     )
     args = parser.parse_args()
 

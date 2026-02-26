@@ -73,8 +73,10 @@ def create_app() -> FastAPI:
 
     # ── WebSocket routes ──
     from app.websocket.alerts_ws import router as ws_router
+    from app.websocket.video_ws import router as video_router
 
     app.include_router(ws_router)
+    app.include_router(video_router)
 
     return app
 

@@ -4,9 +4,9 @@
 # ═══════════════════════════════════════════════════════════
 
 drone:
-  id: "00000000-0000-0000-0000-000000000001"
-  name: "Falcon-Sim-Laptop"
-  serial: "SIM-LAPTOP-001"
+  id: "7df920ac-7acc-40d9-9187-27e49fcbe90f"
+  name: "Alpha-1"
+  serial: "DG-2026-ALPHA01"
 
 camera:
   device: "0"                   # Laptop webcam (integer index)
@@ -22,90 +22,91 @@ detector:
   backend: "onnx"
   model_path: "models/yolov8n.onnx"
   input_size: [640, 640]
-  confidence_threshold: 0.35
+  confidence_threshold: 0.40
   nms_threshold: 0.45
-  # Full COCO 80 classes (matches YOLOv8n pretrained model)
+  # Security-focused classes only: persons, vehicles, and carried items
+  # The class list MUST match COCO index order — use empty strings for skipped IDs
   classes:
-    - person
-    - bicycle
-    - car
-    - motorcycle
-    - airplane
-    - bus
-    - train
-    - truck
-    - boat
-    - traffic light
-    - fire hydrant
-    - stop sign
-    - parking meter
-    - bench
-    - bird
-    - cat
-    - dog
-    - horse
-    - sheep
-    - cow
-    - elephant
-    - bear
-    - zebra
-    - giraffe
-    - backpack
-    - umbrella
-    - handbag
-    - tie
-    - suitcase
-    - frisbee
-    - skis
-    - snowboard
-    - sports ball
-    - kite
-    - baseball bat
-    - baseball glove
-    - skateboard
-    - surfboard
-    - tennis racket
-    - bottle
-    - wine glass
-    - cup
-    - fork
-    - knife
-    - spoon
-    - bowl
-    - banana
-    - apple
-    - sandwich
-    - orange
-    - broccoli
-    - carrot
-    - hot dog
-    - pizza
-    - donut
-    - cake
-    - chair
-    - couch
-    - potted plant
-    - bed
-    - dining table
-    - toilet
-    - tv
-    - laptop
-    - mouse
-    - remote
-    - keyboard
-    - cell phone
-    - microwave
-    - oven
-    - toaster
-    - sink
-    - refrigerator
-    - book
-    - clock
-    - vase
-    - scissors
-    - teddy bear
-    - hair drier
-    - toothbrush
+    - person          #  0 — people
+    - bicycle         #  1 — vehicle
+    - car             #  2 — vehicle
+    - motorcycle      #  3 — vehicle
+    - ""              #  4 — airplane (skip)
+    - bus             #  5 — vehicle
+    - ""              #  6 — train (skip)
+    - truck           #  7 — vehicle
+    - ""              #  8 — boat (skip)
+    - ""              #  9
+    - ""              # 10
+    - ""              # 11
+    - ""              # 12
+    - ""              # 13
+    - ""              # 14
+    - ""              # 15
+    - ""              # 16
+    - ""              # 17
+    - ""              # 18
+    - ""              # 19
+    - ""              # 20
+    - ""              # 21
+    - ""              # 22
+    - ""              # 23
+    - backpack        # 24 — carried item
+    - umbrella        # 25 — carried item
+    - handbag         # 26 — carried item
+    - ""              # 27
+    - suitcase        # 28 — carried item
+    - ""              # 29
+    - ""              # 30
+    - ""              # 31
+    - ""              # 32
+    - ""              # 33
+    - ""              # 34
+    - ""              # 35
+    - ""              # 36
+    - ""              # 37
+    - ""              # 38
+    - ""              # 39
+    - ""              # 40
+    - ""              # 41
+    - ""              # 42
+    - knife           # 43 — weapon/carried
+    - ""              # 44
+    - ""              # 45
+    - ""              # 46
+    - ""              # 47
+    - ""              # 48
+    - ""              # 49
+    - ""              # 50
+    - ""              # 51
+    - ""              # 52
+    - ""              # 53
+    - ""              # 54
+    - ""              # 55
+    - ""              # 56
+    - ""              # 57
+    - ""              # 58
+    - ""              # 59
+    - ""              # 60
+    - ""              # 61
+    - ""              # 62
+    - ""              # 63
+    - ""              # 64
+    - ""              # 65
+    - ""              # 66
+    - cell phone      # 67 — carried item
+    - ""              # 68
+    - ""              # 69
+    - ""              # 70
+    - ""              # 71
+    - ""              # 72
+    - ""              # 73
+    - ""              # 74
+    - ""              # 75
+    - scissors        # 76 — weapon/carried
+    - ""              # 77
+    - ""              # 78
+    - ""              # 79
   onnx:
     providers: ["CPUExecutionProvider"]
 
@@ -141,7 +142,7 @@ backend:
   ws_alerts_url: "ws://localhost:8000/ws/alerts"
   auth:
     username: "admin"
-    password: "admin123!"
+    password: "Admin1234!"
     token: null
   retry:
     max_attempts: 2

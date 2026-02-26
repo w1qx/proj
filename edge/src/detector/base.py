@@ -111,6 +111,11 @@ class BaseDetector(abc.ABC):
             if confidence < self.conf_threshold:
                 continue
 
+            # Skip classes that are empty (filtered out in config)
+            class_name = self.classes[class_id] if class_id < len(self.classes) else ""
+            if not class_name:
+                continue
+
             # Convert to pixel coordinates
             scale_x = orig_w / self.input_size[0]
             scale_y = orig_h / self.input_size[1]
@@ -144,7 +149,9 @@ class BaseDetector(abc.ABC):
         for i in indices:
             x, y, w, h = boxes_list[i]
             cid = class_ids[i]
-            class_name = self.classes[cid] if cid < len(self.classes) else f"class_{cid}"
+            class_name = self.classes[cid] if cid < len(self.classes) else ""
+            if not class_name:  # Skip filtered-out classes
+                continue
             detections.append(Detection(
                 class_id=cid,
                 class_name=class_name,
