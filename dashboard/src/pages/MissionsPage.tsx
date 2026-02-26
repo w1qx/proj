@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import api from '@/services/api';
+import type { Mission } from '@/types/api';
+import { formatDateTime } from '@/utils/format';
+import { Target, ChevronRight, Clock, Circle } from 'lucide-react';
+
+const statusBadge = (s: string) => s === 'active' ? 'badge-online' : s === 'completed' ? 'badge-operational' : 'badge-offline';
+
+export default function MissionsPage() {
+    const [missions, setMissions] = useState<Mission[]>([]);
+    const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        api.get('/missions').then((r) => setMissions(r.data?.items || r.data || []))
+            .catch(() => { }).finally(() => setLoading(false));
+    }, []);
+
+    return (
+        <div className="space-y-4 animate-fade-in">
+            <div>
+                <h1 className="text-[18px] font-semibold text-white tracking-tight">Missions</h1>
+                <p className="text-[12px] text-gray-600 mt-0.5">{missions.length} missions</p>
+            </div>
+
+            <div className="card p-0 overflow-hidden">
+                <table className="w-full">
+                    <thead>
+                        <tr className="border-b border-white/[0.04]">
+                            {['Mission', 'Status', 'Started', 'Duration', ''].map((h) => (
+                                <th key={h} className="text-left px-4 py-3 table-header">{h}</th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {loading ? (
+                            <tr><td colSpan={5} className="px-4 py-12 text-center text-gray-600 text-[13px]">Loading...</td></tr>
+                        ) : missions.length === 0 ? (
+                            <tr><td colSpan={5} className="px-4 py-12 text-center">
+                                <Target className="w-5 h-5 text-gray-700 mx-auto mb-2" strokeWidth={1.5} />
+                                <p className="text-[13px] text-gray-600">No missions found</p>
+                            </td></tr>
+                        ) : missions.map((m) => (
+                            <tr key={m.id} className="border-b border-white/[0.02] hover:bg-white/[0.015] cursor-pointer transition-colors"
+                                onClick={() => navigate(`/missions/${m.id}`)}>
+                                <td className="px-4 py-3">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-lg bg-white/[0.03] border border-white/[0.04] flex items-center justify-center">
+                                            <Target className="w-4 h-4 text-gray-600" strokeWidth={1.5} />
+                                        </div>
+                                        <div>
+                                            <div className="text-[12px] font-medium text-gray-300 font-mono">{m.id.slice(0, 8)}</div>
+                                            <div className="text-[10px] text-gray-600">Drone {m.drone_id.slice(0, 6)}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td className="px-4 py-3"><span className={statusBadge(m.status)}>{m.status}</span></td>
+                                <td className="px-4 py-3">
+                                    <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                                        <Clock className="w-3 h-3 text-gray-700" strokeWidth={1.5} />
+                                        {formatDateTime(m.started_at)}
+                                    </div>
+                                </td>
+                                <td className="px-4 py-3 text-[12px]">
+                                    {m.status === 'active'
+                                        ? <span className="flex items-center gap-1.5 text-emerald-400"><Circle className="w-2 h-2 fill-emerald-400" /> Active</span>
+                                        : <span className="text-gray-600">Completed</span>
+                                    }
+                                </td>
+                                <td className="px-4 py-3">
+                                    <ChevronRight className="w-4 h-4 text-gray-700" strokeWidth={1.5} />
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}

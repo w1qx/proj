@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-gray-800/60;
+  }
+
+  body {
+    @apply bg-[#0B0E14] text-gray-200 antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  ::selection {
+    @apply bg-blue-600/40 text-white;
+  }
+}
+
+@layer components {
+
+  /* ── Buttons ── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium text-[13px] tracking-wide transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0B0E14];
+  }
+
+  .btn-primary {
+    @apply btn bg-blue-600 text-white hover:bg-blue-500 active:bg-blue-700 focus:ring-blue-500 shadow-lg shadow-blue-600/20;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-600/90 text-white hover:bg-red-500 focus:ring-red-500;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-gray-400 hover:bg-white/[0.04] hover:text-gray-200;
+  }
+
+  .btn-outline {
+    @apply btn border border-gray-700/60 text-gray-400 hover:border-gray-600 hover:text-gray-200 hover:bg-white/[0.02];
+  }
+
+  /* ── Cards ── */
+  .card {
+    @apply bg-[#111621] border border-gray-800/40 rounded-xl p-5;
+  }
+
+  .card-glass {
+    @apply bg-white/[0.03] backdrop-blur-xl border border-white/[0.06] rounded-2xl;
+  }
+
+  /* ── Inputs ── */
+  .input {
+    @apply w-full rounded-lg border border-gray-700/50 bg-white/[0.04] px-4 py-2.5 text-[13px] text-gray-200 placeholder-gray-600 focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 focus:outline-none transition-all duration-200;
+  }
+
+  /* ── Badges ── */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider;
+  }
+
+  .badge-critical {
+    @apply badge bg-red-500/10 text-red-400 ring-1 ring-red-500/20;
+  }
+
+  .badge-high {
+    @apply badge bg-orange-500/10 text-orange-400 ring-1 ring-orange-500/20;
+  }
+
+  .badge-medium {
+    @apply badge bg-amber-500/10 text-amber-400 ring-1 ring-amber-500/20;
+  }
+
+  .badge-low {
+    @apply badge bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20;
+  }
+
+  .badge-operational {
+    @apply badge bg-blue-500/10 text-blue-400 ring-1 ring-blue-500/20;
+  }
+
+  .badge-online {
+    @apply badge bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20;
+  }
+
+  .badge-offline {
+    @apply badge bg-gray-500/10 text-gray-500 ring-1 ring-gray-500/20;
+  }
+
+  /* ── Table ── */
+  .table-header {
+    @apply text-[10px] text-gray-500 uppercase tracking-widest font-medium;
+  }
+}
+
+/* ── Leaflet dark override ── */
+.leaflet-container {
+  background: #0B0E14 !important;
+}
+
+.leaflet-tile-pane {
+  filter: brightness(0.55) invert(1) contrast(2.8) hue-rotate(200deg) saturate(0.25) brightness(0.75);
+}
+
+.leaflet-control-zoom a {
+  background: #111621 !important;
+  color: #9ca3af !important;
+  border-color: rgba(55, 65, 81, .4) !important;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(55, 65, 81, .5);
+  border-radius: 100px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(75, 85, 99, .6);
+}
+
+/* ── Animations ── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse-dot {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: .4;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn .25s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp .3s ease-out;
+}
+
+.animate-slide-right {
+  animation: slideInRight .3s ease-out;
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
