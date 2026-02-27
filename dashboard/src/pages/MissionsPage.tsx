@@ -2,15 +2,20 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '@/services/api';
 import type { Mission } from '@/types/api';
+import { useTranslation } from 'react-i18next';
 import { formatDateTime } from '@/utils/format';
-import { Target, ChevronLeft, Clock, Circle } from 'lucide-react';
+import { Target, ChevronLeft, ChevronRight, Clock, Circle } from 'lucide-react';
 
 const statusBadge = (s: string) => s === 'active' ? 'badge-online' : s === 'completed' ? 'badge-operational' : 'badge-offline';
 
 export default function MissionsPage() {
+    const { t, i18n } = useTranslation();
     const [missions, setMissions] = useState<Mission[]>([]);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
+
+    const isRtl = i18n.language.startsWith('ar');
+    const ChevronIcon = isRtl ? ChevronLeft : ChevronRight;
 
     useEffect(() => {
         api.get('/missions').then((r) => setMissions(r.data?.items || r.data || []))
@@ -20,26 +25,26 @@ export default function MissionsPage() {
     return (
         <div className="space-y-4 animate-fade-in">
             <div>
-                <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">المهام</h1>
-                <p className="text-[12px] text-gray-600 mt-0.5">{missions.length} مهمة</p>
+                <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">{t('missions.title')}</h1>
+                <p className="text-[12px] text-gray-600 mt-0.5">{t('missions.count', { count: missions.length })}</p>
             </div>
 
             <div className="card p-0 overflow-hidden">
                 <table className="w-full">
                     <thead>
                         <tr className="border-b border-white/[0.04]">
-                            {['المهمة', 'الحالة', 'بدأت', 'المدة', ''].map((h) => (
-                                <th key={h} className="text-start px-4 py-3 table-header">{h}</th>
+                            {[t('missions.th_mission'), t('missions.th_status'), t('missions.th_started'), t('missions.th_duration'), ''].map((h, i) => (
+                                <th key={i} className="text-start px-4 py-3 table-header">{h}</th>
                             ))}
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
-                            <tr><td colSpan={5} className="px-4 py-12 text-center text-gray-600 text-[13px]">جاري التحميل...</td></tr>
+                            <tr><td colSpan={5} className="px-4 py-12 text-center text-gray-600 text-[13px]">{t('missions.loading')}</td></tr>
                         ) : missions.length === 0 ? (
                             <tr><td colSpan={5} className="px-4 py-12 text-center">
                                 <Target className="w-5 h-5 text-gray-700 mx-auto mb-2" strokeWidth={1.5} />
-                                <p className="text-[13px] text-gray-600">لم يتم العثور على مهام</p>
+                                <p className="text-[13px] text-gray-600">{t('missions.not_found')}</p>
                             </td></tr>
                         ) : missions.map((m) => (
                             <tr key={m.id} className="border-b border-white/[0.02] hover:bg-white/[0.015] cursor-pointer transition-colors"
@@ -51,7 +56,7 @@ export default function MissionsPage() {
                                         </div>
                                         <div>
                                             <div className="text-[12px] font-medium text-gray-300 font-mono">{m.id.slice(0, 8)}</div>
-                                            <div className="text-[10px] text-gray-600">طائرة {m.drone_id.slice(0, 6)}</div>
+                                            <div className="text-[10px] text-gray-600">{t('missions.drone_id', { id: m.drone_id.slice(0, 6) })}</div>
                                         </div>
                                     </div>
                                 </td>
@@ -64,12 +69,12 @@ export default function MissionsPage() {
                                 </td>
                                 <td className="px-4 py-3 text-[12px]">
                                     {m.status === 'active'
-                                        ? <span className="flex items-center gap-1.5 text-emerald-400"><Circle className="w-2 h-2 fill-emerald-400" /> نشطة</span>
-                                        : <span className="text-gray-600">مكتملة</span>
+                                        ? <span className="flex items-center gap-1.5 text-emerald-400"><Circle className="w-2 h-2 fill-emerald-400" /> {t('missions.status_active')}</span>
+                                        : <span className="text-gray-600">{t('missions.status_completed')}</span>
                                     }
                                 </td>
                                 <td className="px-4 py-3">
-                                    <ChevronLeft className="w-4 h-4 text-gray-700" strokeWidth={1.5} />
+                                    <ChevronIcon className="w-4 h-4 text-gray-700" strokeWidth={1.5} />
                                 </td>
                             </tr>
                         ))}

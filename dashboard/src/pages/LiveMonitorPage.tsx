@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -35,6 +36,7 @@ function MapFollower({ position }: { position: [number, number] }) {
 }
 
 export default function LiveMonitorPage() {
+    const { t } = useTranslation();
     const liveAlerts = useAlertStore((s) => s.liveAlerts);
     const [wsStatus, setWsStatus] = useState(alertWS.status);
     const [telemetry, setTelemetry] = useState({
@@ -102,24 +104,24 @@ export default function LiveMonitorPage() {
             <div className="flex items-center justify-between">
                 <div>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">المراقبة الحية</h1>
+                        <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">{t('monitor.title')}</h1>
                         <select
                             value={selectedDrone}
                             onChange={(e) => setSelectedDrone(e.target.value)}
                             className="bg-[#080a10] border border-white/[0.04] text-[11px] text-gray-400 rounded px-2 py-0.5 outline-none"
                         >
-                            <option value="">اختر طائرة...</option>
+                            <option value="">{t('monitor.select_drone')}</option>
                             {drones.map(d => (
                                 <option key={d.id} value={d.id}>{d.name}</option>
                             ))}
                         </select>
                     </div>
-                    <p className="text-[12px] text-gray-600 mt-0.5">مراقبة الطائرات في الوقت الفعلي</p>
+                    <p className="text-[12px] text-gray-600 mt-0.5">{t('monitor.subtitle')}</p>
                 </div>
                 <div className="flex items-center gap-2 bg-white/[0.02] border border-white/[0.04] rounded-lg px-3 py-1.5">
                     <div className={`w-1.5 h-1.5 rounded-full ${wsStatus === 'connected' ? 'bg-emerald-400 animate-pulse-dot' : wsStatus === 'connecting' ? 'bg-amber-400 animate-pulse' : 'bg-red-400'}`} />
                     <WsIcon className="w-3 h-3 text-gray-600" strokeWidth={1.5} />
-                    <span className="text-[10px] text-gray-500 capitalize">{wsStatus === 'connected' ? 'متصل' : wsStatus === 'connecting' ? 'جاري الاتصال' : 'مفصول'}</span>
+                    <span className="text-[10px] text-gray-500 capitalize">{wsStatus === 'connected' ? t('monitor.status_connected') : wsStatus === 'connecting' ? t('monitor.status_connecting') : t('monitor.status_disconnected')}</span>
                 </div>
             </div>
 
@@ -129,7 +131,7 @@ export default function LiveMonitorPage() {
                 <div className="lg:col-span-1 card p-0 flex flex-col overflow-hidden">
                     <div className="px-4 py-3 border-b border-white/[0.04] flex items-center gap-2">
                         <Video className="w-3.5 h-3.5 text-gray-600" strokeWidth={1.5} />
-                        <span className="text-[11px] font-medium text-gray-500 uppercase tracking-wider">تغذية الفيديو</span>
+                        <span className="text-[11px] font-medium text-gray-500 uppercase tracking-wider">{t('monitor.video_feed')}</span>
                     </div>
                     <div className="flex-1 bg-[#080a10] flex items-center justify-center relative">
                         {videoFrame ? (
@@ -139,8 +141,8 @@ export default function LiveMonitorPage() {
                                 <div className="w-12 h-12 rounded-full bg-white/[0.02] border border-white/[0.04] flex items-center justify-center mx-auto mb-3">
                                     <Radio className="w-5 h-5 text-gray-700" strokeWidth={1.5} />
                                 </div>
-                                <p className="text-[12px] text-gray-600">في انتظار البث</p>
-                                <p className="text-[10px] text-gray-700 mt-1">اختر طائرة للاتصال</p>
+                                <p className="text-[12px] text-gray-600">{t('monitor.waiting_stream')}</p>
+                                <p className="text-[10px] text-gray-700 mt-1">{t('monitor.select_connect')}</p>
                             </div>
                         )}
                     </div>
@@ -151,7 +153,7 @@ export default function LiveMonitorPage() {
                     <div className="px-4 py-3 border-b border-white/[0.04] flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <MapPin className="w-3.5 h-3.5 text-gray-600" strokeWidth={1.5} />
-                            <span className="text-[11px] font-medium text-gray-500 uppercase tracking-wider">الموقع</span>
+                            <span className="text-[11px] font-medium text-gray-500 uppercase tracking-wider">{t('monitor.location')}</span>
                         </div>
                         <span className="text-[10px] text-gray-600 font-mono">{telemetry.lat.toFixed(6)}, {telemetry.lon.toFixed(6)}</span>
                     </div>
@@ -159,7 +161,7 @@ export default function LiveMonitorPage() {
                         <MapContainer center={position} zoom={16} className="w-full h-full z-0" zoomControl={false}>
                             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                             <Marker position={position} icon={droneIcon}>
-                                <Popup><div className="text-[11px]"><strong>طائرة نشطة</strong><br />الارتفاع: {telemetry.alt.toFixed(0)}m</div></Popup>
+                                <Popup><div className="text-[11px]"><strong>{t('monitor.active_drone')}</strong><br />{t('monitor.altitude')}: {telemetry.alt.toFixed(0)}m</div></Popup>
                             </Marker>
                             <MapFollower position={position} />
                         </MapContainer>
@@ -169,18 +171,18 @@ export default function LiveMonitorPage() {
 
             {/* Telemetry */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                <Widget icon={Battery} label="البطارية" value={`${telemetry.battery.toFixed(0)}%`} accent={telemetry.battery < 25 ? 'text-red-400' : 'text-emerald-400'} />
-                <Widget icon={Mountain} label="الارتفاع" value={`${telemetry.alt.toFixed(0)} m`} accent="text-blue-400" />
-                <Widget icon={Gauge} label="السرعة" value={`${telemetry.speed.toFixed(1)} m/s`} accent="text-cyan-400" />
-                <Widget icon={Compass} label="الاتجاه" value={`${telemetry.heading.toFixed(0)}°`} accent="text-purple-400" />
-                <Widget icon={MapPin} label="خط العرض" value={telemetry.lat.toFixed(6)} />
-                <Widget icon={MapPin} label="خط الطول" value={telemetry.lon.toFixed(6)} />
+                <Widget icon={Battery} label={t('monitor.battery')} value={`${telemetry.battery.toFixed(0)}%`} accent={telemetry.battery < 25 ? 'text-red-400' : 'text-emerald-400'} />
+                <Widget icon={Mountain} label={t('monitor.altitude')} value={`${telemetry.alt.toFixed(0)} m`} accent="text-blue-400" />
+                <Widget icon={Gauge} label={t('monitor.speed')} value={`${telemetry.speed.toFixed(1)} m/s`} accent="text-cyan-400" />
+                <Widget icon={Compass} label={t('monitor.heading')} value={`${telemetry.heading.toFixed(0)}°`} accent="text-purple-400" />
+                <Widget icon={MapPin} label={t('monitor.latitude')} value={telemetry.lat.toFixed(6)} />
+                <Widget icon={MapPin} label={t('monitor.longitude')} value={telemetry.lon.toFixed(6)} />
             </div>
 
             {/* Live alerts */}
             {liveAlerts.length > 0 && (
                 <div className="card-glass">
-                    <h3 className="text-[11px] font-medium text-gray-500 uppercase tracking-wider mb-3">التغذية الحية</h3>
+                    <h3 className="text-[11px] font-medium text-gray-500 uppercase tracking-wider mb-3">{t('monitor.live_feed')}</h3>
                     <div className="space-y-2 max-h-36 overflow-y-auto">
                         {liveAlerts.slice(0, 10).map((a) => (
                             <div key={a.alert_id} className="flex items-center gap-3 text-[12px] animate-slide-right">

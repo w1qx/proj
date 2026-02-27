@@ -1,32 +1,37 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDroneStore } from '@/store/droneStore';
+import { useTranslation } from 'react-i18next';
 import { statusColor, formatDateTime } from '@/utils/format';
-import { ArrowRight, Radio, Radar, Cpu, MapPin, Calendar, Hash } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Radio, Radar, Cpu, MapPin, Calendar, Hash } from 'lucide-react';
 
 export default function DroneDetailPage() {
     const { id } = useParams<{ id: string }>();
+    const { t, i18n } = useTranslation();
     const { selected, fetchDrone } = useDroneStore();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
 
+    const isRtl = i18n.language.startsWith('ar');
+    const BackArrow = isRtl ? ArrowRight : ArrowLeft;
+
     useEffect(() => { if (id) fetchDrone(id).finally(() => setLoading(false)); }, [id]);
 
-    if (loading) return <div className="text-center py-16 text-gray-600 text-[13px]">جاري التحميل...</div>;
-    if (!selected) return <div className="text-center py-16 text-gray-600 text-[13px]">لم يتم العثور على الطائرة</div>;
+    if (loading) return <div className="text-center py-16 text-gray-600 text-[13px]">{t('drone_detail.loading')}</div>;
+    if (!selected) return <div className="text-center py-16 text-gray-600 text-[13px]">{t('drone_detail.not_found')}</div>;
 
     const d = selected;
     const fields = [
-        { icon: Hash, label: 'الحالة', value: d.status },
-        { icon: Cpu, label: 'الموديل', value: d.model || '—' },
-        { icon: MapPin, label: 'المنشأة', value: d.facility_id || '—' },
-        { icon: Calendar, label: 'تاريخ التسجيل', value: formatDateTime(d.created_at) },
+        { icon: Hash, label: t('drone_detail.lbl_status'), value: d.status },
+        { icon: Cpu, label: t('drone_detail.lbl_model'), value: d.model || '—' },
+        { icon: MapPin, label: t('drone_detail.lbl_facility'), value: d.facility_id || '—' },
+        { icon: Calendar, label: t('drone_detail.lbl_registered'), value: formatDateTime(d.created_at) },
     ];
 
     return (
         <div className="space-y-6 animate-fade-in">
             <button onClick={() => navigate('/drones')} className="btn btn-ghost text-[11px] font-bold text-slate-400 hover:text-slate-800 -ms-2">
-                <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} /> العودة إلى الأسطول
+                <BackArrow className="w-3.5 h-3.5" strokeWidth={2} /> {t('drone_detail.back_fleet')}
             </button>
 
             <div className="card-glass">
@@ -57,7 +62,7 @@ export default function DroneDetailPage() {
             </div>
 
             <button onClick={() => navigate('/monitor', { state: { droneId: d.id } })} className="btn btn-primary w-full sm:w-auto shadow-xl hover:shadow-pink-500/40">
-                <Radio className="w-4 h-4" strokeWidth={2.5} /> فتح المراقبة الحية
+                <Radio className="w-4 h-4" strokeWidth={2.5} /> {t('drone_detail.open_monitor')}
             </button>
         </div>
     );

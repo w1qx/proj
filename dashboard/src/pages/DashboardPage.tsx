@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '@/services/api';
 import type { StatsResponse } from '@/types/api';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
@@ -22,6 +23,7 @@ function StatCard({ label, value, icon: Icon, color }: { label: string; value: s
 }
 
 export default function DashboardPage() {
+    const { t } = useTranslation();
     const [stats, setStats] = useState<StatsResponse | null>(null);
     const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
     const [detectionsPeriod, setDetectionsPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
@@ -51,11 +53,11 @@ export default function DashboardPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-800 tracking-tight uppercase">نظرة عامة على لوحة القيادة</h1>
-                    <p className="text-sm text-slate-500 mt-1 font-medium">القياس عن بُعد التحليلي في الوقت الفعلي لعملياتك.</p>
+                    <h1 className="text-3xl font-black text-slate-800 tracking-tight uppercase">{t('dashboard.title')}</h1>
+                    <p className="text-sm text-slate-500 mt-1 font-medium">{t('dashboard.subtitle')}</p>
                 </div>
                 <div className="flex gap-1 p-1 bg-white/40 backdrop-blur-md border border-white/60 rounded-full shadow-sm w-fit">
-                    {([['daily', 'يومي'], ['weekly', 'أسبوعي'], ['monthly', 'شهري']] as const).map(([p, label]) => (
+                    {([['daily', t('dashboard.period_daily')], ['weekly', t('dashboard.period_weekly')], ['monthly', t('dashboard.period_monthly')]] as const).map(([p, label]) => (
                         <button key={p} onClick={() => setPeriod(p)}
                             className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-300 ${period === p
                                 ? 'bg-white shadow-sm text-pink-600'
@@ -69,16 +71,16 @@ export default function DashboardPage() {
 
             {/* Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <StatCard icon={Radar} label="الطائرات النشطة" value={stats?.active_drones ?? '—'} color="bg-blue-100 text-blue-600" />
-                <StatCard icon={Target} label="المهام النشطة" value={stats?.active_missions ?? '—'} color="bg-emerald-100 text-emerald-600" />
-                <StatCard icon={AlertTriangle} label="حالات التنبيه الإجمالية" value={stats?.total_alerts ?? '—'} color="bg-pink-100 text-pink-600" />
-                <StatCard icon={Battery} label="متوسط البطارية" value={stats?.avg_battery ? `${stats.avg_battery}%` : '—'} color="bg-amber-100 text-amber-600" />
+                <StatCard icon={Radar} label={t('dashboard.active_drones')} value={stats?.active_drones ?? '—'} color="bg-blue-100 text-blue-600" />
+                <StatCard icon={Target} label={t('dashboard.active_missions')} value={stats?.active_missions ?? '—'} color="bg-emerald-100 text-emerald-600" />
+                <StatCard icon={AlertTriangle} label={t('dashboard.total_alerts')} value={stats?.total_alerts ?? '—'} color="bg-pink-100 text-pink-600" />
+                <StatCard icon={Battery} label={t('dashboard.avg_battery')} value={stats?.avg_battery ? `${stats.avg_battery}%` : '—'} color="bg-amber-100 text-amber-600" />
             </div>
 
             {/* Charts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="card-glass flex flex-col">
-                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">التنبيهات حسب القاعدة</h3>
+                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">{t('dashboard.alerts_by_rule')}</h3>
                     <div className="flex-1 min-h-[220px]">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={ruleData} barCategoryGap="25%">
@@ -95,7 +97,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="card-glass flex flex-col">
-                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">التنبيهات حسب الخطورة</h3>
+                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">{t('dashboard.alerts_by_severity')}</h3>
                     <div className="flex-1 min-h-[220px]">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
@@ -122,9 +124,9 @@ export default function DashboardPage() {
             {stats?.top_detection_types && (
                 <div className="card-glass">
                     <div className="flex items-center justify-between mb-6">
-                        <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest">أهم أنواع الاكتشافات</h3>
+                        <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('dashboard.top_detections')}</h3>
                         <div className="flex gap-1 p-1 bg-white/40 backdrop-blur-md border border-white/60 rounded-full shadow-sm w-fit">
-                            {([['daily', 'يومي'], ['weekly', 'أسبوعي'], ['monthly', 'شهري']] as const).map(([p, label]) => (
+                            {([['daily', t('dashboard.period_daily')], ['weekly', t('dashboard.period_weekly')], ['monthly', t('dashboard.period_monthly')]] as const).map(([p, label]) => (
                                 <button key={p} onClick={() => setDetectionsPeriod(p)}
                                     className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-300 ${detectionsPeriod === p
                                         ? 'bg-white shadow-sm text-pink-600'
@@ -153,7 +155,7 @@ export default function DashboardPage() {
                         </div>
                     ) : (
                         <div className="py-8 text-center text-slate-500 text-sm font-medium">
-                            لا توجد اكتشافات مسجلة في هذه الفترة.
+                            {t('dashboard.no_detections')}
                         </div>
                     )}
                 </div>

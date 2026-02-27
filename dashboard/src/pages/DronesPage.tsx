@@ -1,24 +1,29 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDroneStore } from '@/store/droneStore';
+import { useTranslation } from 'react-i18next';
 import { statusColor, timeAgo } from '@/utils/format';
-import { Radar, ChevronLeft, MapPin, Cpu, Clock } from 'lucide-react';
+import { Radar, ChevronLeft, ChevronRight, MapPin, Cpu, Clock } from 'lucide-react';
 
 export default function DronesPage() {
+    const { t, i18n } = useTranslation();
     const { drones, isLoading, fetchDrones } = useDroneStore();
     const navigate = useNavigate();
+
+    const isRtl = i18n.language.startsWith('ar');
+    const ChevronIcon = isRtl ? ChevronLeft : ChevronRight;
 
     useEffect(() => { fetchDrones(); }, []);
 
     return (
         <div className="space-y-6 animate-fade-in">
             <div>
-                <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">أسطول الطائرات</h1>
-                <p className="text-[12px] text-gray-600 mt-0.5">{drones.length} طائرة مسجلة</p>
+                <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">{t('drones.title')}</h1>
+                <p className="text-[12px] text-gray-600 mt-0.5">{t('drones.registered_drones', { count: drones.length })}</p>
             </div>
 
             {isLoading ? (
-                <div className="text-center py-16 text-gray-600 text-[13px]">جاري تحميل الأسطول...</div>
+                <div className="text-center py-16 text-gray-600 text-[13px]">{t('drones.loading')}</div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {drones.map((d) => (
@@ -57,8 +62,8 @@ export default function DronesPage() {
                             </div>
 
                             <div className="mt-4 pt-3 border-t border-white/[0.04] flex justify-between items-center">
-                                <span className="text-[11px] text-blue-500/70 group-hover:text-blue-400 transition-colors">عرض التفاصيل</span>
-                                <ChevronLeft className="w-3.5 h-3.5 text-gray-700 group-hover:text-blue-400 transition-colors" strokeWidth={1.5} />
+                                <span className="text-[11px] text-blue-500/70 group-hover:text-blue-400 transition-colors">{t('drones.view_details')}</span>
+                                <ChevronIcon className="w-3.5 h-3.5 text-gray-700 group-hover:text-blue-400 transition-colors" strokeWidth={1.5} />
                             </div>
                         </div>
                     ))}
