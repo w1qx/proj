@@ -46,8 +46,8 @@ export default function Sidebar() {
                 {navItems.map(({ to, label, icon: Icon }) => (
                     <NavLink key={to} to={to}
                         className={`flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-150 group ${isActive(to)
-                                ? 'bg-blue-600/10 text-blue-400'
-                                : 'text-gray-500 hover:bg-white/[0.03] hover:text-gray-300'
+                            ? 'bg-blue-600/10 text-blue-400'
+                            : 'text-gray-500 hover:bg-white/[0.03] hover:text-gray-300'
                             }`}>
                         <Icon className={`w-[16px] h-[16px] ${isActive(to) ? 'text-blue-400' : 'text-gray-600 group-hover:text-gray-400'}`} strokeWidth={1.5} />
                         <span className="font-medium">{label}</span>
@@ -65,8 +65,8 @@ export default function Sidebar() {
                         {adminItems.map(({ to, label, icon: Icon }) => (
                             <NavLink key={to} to={to}
                                 className={`flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-150 group ${isActive(to)
-                                        ? 'bg-blue-600/10 text-blue-400'
-                                        : 'text-gray-500 hover:bg-white/[0.03] hover:text-gray-300'
+                                    ? 'bg-blue-600/10 text-blue-400'
+                                    : 'text-gray-500 hover:bg-white/[0.03] hover:text-gray-300'
                                     }`}>
                                 <Icon className={`w-[16px] h-[16px] ${isActive(to) ? 'text-blue-400' : 'text-gray-600 group-hover:text-gray-400'}`} strokeWidth={1.5} />
                                 <span className="font-medium">{label}</span>

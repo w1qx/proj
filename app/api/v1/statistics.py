@@ -26,15 +26,26 @@ async def get_statistics(
     db: Annotated[AsyncSession, Depends(get_db)],
     _user: Annotated[User, Depends(get_current_user)],
     period: str = Query("daily", regex=r"^(daily|weekly|monthly)$"),
+    detections_period: str = Query("daily", regex=r"^(daily|weekly|monthly)$"),
 ):
     """Return aggregated statistics for the given period."""
     now = datetime.now(UTC)
+    
+    # Calculate regular stats period
     if period == "daily":
         since = now - timedelta(days=1)
     elif period == "weekly":
         since = now - timedelta(weeks=1)
     else:
         since = now - timedelta(days=30)
+        
+    # Calculate detections specific period
+    if detections_period == "daily":
+        det_since = now - timedelta(days=1)
+    elif detections_period == "weekly":
+        det_since = now - timedelta(weeks=1)
+    else:
+        det_since = now - timedelta(days=30)
 
     # Total telemetry
     total_telemetry = await db.scalar(
@@ -78,12 +89,16 @@ async def get_statistics(
     )
 
     # Top detection types
+    from sqlalchemy import cast, String
     det_rows = await db.execute(
-        select(Detection.type, func.count(Detection.id))
+        select(
+            Detection.type, 
+            func.count(func.distinct(func.coalesce(Detection.extra_meta['tracking_id'].astext, cast(Detection.id, String))))
+        )
         .join(TelemetryLog, Detection.telemetry_id == TelemetryLog.id)
-        .where(TelemetryLog.created_at >= since)
+        .where(TelemetryLog.created_at >= det_since)
         .group_by(Detection.type)
-        .order_by(func.count(Detection.id).desc())
+        .order_by(func.count(func.distinct(func.coalesce(Detection.extra_meta['tracking_id'].astext, cast(Detection.id, String)))).desc())
         .limit(10)
     )
     top_detection_types = [{"type": row[0], "count": row[1]} for row in det_rows]

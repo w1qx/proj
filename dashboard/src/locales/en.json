@@ -1,0 +1,31 @@
+{
+    "nav": {
+        "dashboard": "Dashboard",
+        "drones": "Drones",
+        "missions": "Missions",
+        "alerts": "Alerts",
+        "monitor": "Live Monitor",
+        "settings": "System Settings"
+    },
+    "topbar": {
+        "search_placeholder": "Search for a product",
+        "operator": "Operator",
+        "logout": "Logout",
+        "language": "العربية"
+    },
+    "dashboard": {
+        "title": "Dashboard Overview",
+        "subtitle": "Real-time analytical telemetry for your operations.",
+        "period_daily": "Daily",
+        "period_weekly": "Weekly",
+        "period_monthly": "Monthly",
+        "active_drones": "Active Drones",
+        "active_missions": "Active Missions",
+        "total_alerts": "Total Alerts",
+        "avg_battery": "Avg Battery",
+        "alerts_by_rule": "Alerts by Rule",
+        "alerts_by_severity": "Alerts by Severity",
+        "top_detections": "Top Detection Types",
+        "no_detections": "No detections recorded in this period."
+    }
+}

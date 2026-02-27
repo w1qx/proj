@@ -5,7 +5,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Inter', 'system-ui', 'sans-serif'],
+                sans: ['"IBM Plex Sans"', 'Inter', 'system-ui', 'sans-serif'],
                 mono: ['JetBrains Mono', 'monospace'],
             },
             animation: {
@@ -20,6 +20,11 @@ export default {
                     '100%': { opacity: '1', transform: 'translateY(0)' },
                 },
             },
+            boxShadow: {
+                'glass': '0 8px 32px rgba(31, 38, 135, 0.04)',
+                'glass-deep': '0 16px 40px rgba(0, 0, 0, 0.06)',
+                'neon-online': '0 0 15px rgba(204, 255, 0, 0.4)',
+            }
         },
     },
     plugins: [],

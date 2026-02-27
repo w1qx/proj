@@ -69,6 +69,7 @@ class BackendSender:
         self.gps = config.gps
         self._token = None
         self._token_expires = 0
+        self.mission_id = None
         self._queue = _queue_mod.Queue(maxsize=100)
         self._running = False
 
@@ -86,6 +87,7 @@ class BackendSender:
 
         # Authenticate first
         await self._login()
+        await self._start_mission()
 
         logger.info("📡 Backend sender started — sending to %s", self.cfg.base_url)
 
@@ -121,6 +123,8 @@ class BackendSender:
                         except Exception as e:
                             ws = None
                             logger.warning("WS send error: %s", e)
+                elif payload_type == "stop_mission":
+                    await self._stop_mission()
                         
             except Exception as e:
                 logger.warning("Backend send failed: %s", e)
@@ -148,6 +152,29 @@ class BackendSender:
             logger.info("✅ Authenticated with backend")
         except Exception as e:
             logger.error("❌ Backend auth failed: %s", e)
+
+    async def _start_mission(self):
+        try:
+            resp = await self._post(
+                "/api/v1/missions/start",
+                {"drone_id": self.drone_id, "notes": "Laptop Demo Live Session"},
+            )
+            self.mission_id = resp.get("id")
+            logger.info("✅ Mission started: %s", self.mission_id)
+        except Exception as e:
+            logger.error("❌ Failed to start mission: %s", e)
+
+    async def _stop_mission(self):
+        if not self.mission_id:
+            return
+        try:
+            await self._post(
+                f"/api/v1/missions/{self.mission_id}/end",
+                {"notes": "Laptop Demo Ended"},
+            )
+            logger.info("✅ Mission ended: %s", self.mission_id)
+        except Exception as e:
+            logger.error("❌ Failed to end mission: %s", e)
 
     async def _post(self, endpoint: str, payload: dict):
         if self._token and time.time() >= self._token_expires:
@@ -358,6 +385,18 @@ class LaptopDemo:
                         "heading": 0.0,
                         "detections": [
                             {
+                                "type": t.class_name,
+                                "confidence": round(t.confidence, 3),
+                                "bbox": {
+                                    "x": int(t.bbox[0]), "y": int(t.bbox[1]),
+                                    "w": int(t.bbox[2] - t.bbox[0]),
+                                    "h": int(t.bbox[3] - t.bbox[1]),
+                                },
+                                "extra_meta": {"tracking_id": str(t.track_id)},
+                            }
+                            for t in tracks
+                        ] if self.tracker else [
+                            {
                                 "type": d.class_name,
                                 "confidence": round(d.confidence, 3),
                                 "bbox": {
@@ -369,6 +408,8 @@ class LaptopDemo:
                             for d in detections
                         ],
                     }
+                    if self.sender.mission_id:
+                        telemetry_payload["mission_id"] = self.sender.mission_id
                     self.sender.enqueue("telemetry", telemetry_payload)
                     self._sent_to_backend += 1
 
@@ -448,6 +489,8 @@ class LaptopDemo:
                 recorder.release()
             cv2.destroyAllWindows()
             if self.sender:
+                self.sender.enqueue("stop_mission", None)
+                time.sleep(0.5)  # allow queue to drain the stop post
                 self.sender.stop()
 
             self._print_summary()

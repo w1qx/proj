@@ -18,7 +18,7 @@ function AlertDetailModal({ alert, onClose }: { alert: Alert; onClose: () => voi
                 <div className="flex items-start justify-between p-5 pb-4 border-b border-white/[0.04]">
                     <div>
                         <span className={severityColor(alert.severity)}>{alert.severity}</span>
-                        <h2 className="text-[15px] font-semibold text-white mt-2 tracking-tight">{alert.title}</h2>
+                        <h2 className="text-[15px] font-semibold text-slate-800 mt-2 tracking-tight">{alert.title}</h2>
                     </div>
                     <button onClick={onClose} className="p-1 rounded-md text-gray-600 hover:text-gray-300 hover:bg-white/[0.04] transition-all">
                         <X className="w-4 h-4" strokeWidth={1.5} />
@@ -29,10 +29,10 @@ function AlertDetailModal({ alert, onClose }: { alert: Alert; onClose: () => voi
                     {/* Meta */}
                     <div className="grid grid-cols-2 gap-3">
                         {[
-                            { label: 'Rule', value: alert.rule_type },
-                            { label: 'Time', value: formatDateTime(alert.created_at) },
-                            { label: 'Drone', value: alert.drone_id.slice(0, 8) + '...' },
-                            { label: 'Mission', value: alert.mission_id?.slice(0, 8) || '—' },
+                            { label: 'القاعدة', value: alert.rule_type },
+                            { label: 'الوقت', value: formatDateTime(alert.created_at) },
+                            { label: 'الطائرة', value: alert.drone_id.slice(0, 8) + '...' },
+                            { label: 'المهمة', value: alert.mission_id?.slice(0, 8) || '—' },
                         ].map((item) => (
                             <div key={item.label} className="bg-white/[0.02] rounded-lg p-3">
                                 <div className="text-[9px] text-gray-600 uppercase tracking-wider">{item.label}</div>
@@ -41,13 +41,13 @@ function AlertDetailModal({ alert, onClose }: { alert: Alert; onClose: () => voi
                         ))}
                     </div>
 
-                    {alert.description && <p className="text-[12px] text-gray-400 leading-relaxed">{alert.description}</p>}
+                    {typeof alert.description === 'string' && <p className="text-[12px] text-gray-400 leading-relaxed">{alert.description}</p>}
 
                     {alert.evidence?.image_url && (
                         <div className="rounded-xl overflow-hidden bg-white/[0.02] border border-white/[0.04]">
                             <img src={alert.evidence.image_url as string} alt="Evidence" className="w-full max-h-48 object-cover" />
                             <div className="px-3 py-2 flex items-center gap-1.5 text-[10px] text-gray-500">
-                                <Image className="w-3 h-3" strokeWidth={1.5} /> Evidence snapshot
+                                <Image className="w-3 h-3" strokeWidth={1.5} /> لقطة دليل
                             </div>
                         </div>
                     )}
@@ -55,17 +55,17 @@ function AlertDetailModal({ alert, onClose }: { alert: Alert; onClose: () => voi
                     {!alert.acknowledged && (
                         <div className="space-y-3 pt-3 border-t border-white/[0.04]">
                             <textarea value={notes} onChange={(e) => setNotes(e.target.value)}
-                                className="input" rows={2} placeholder="Acknowledgment notes (optional)" />
+                                className="input" rows={2} placeholder="ملاحظات الاعتراف (اختياري)" />
                             <button onClick={handleAck} disabled={acking} className="btn-primary w-full h-10">
                                 <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} />
-                                {acking ? 'Acknowledging...' : 'Acknowledge Alert'}
+                                {acking ? 'جاري الاعتراف...' : 'الاعتراف بالتنبيه'}
                             </button>
                         </div>
                     )}
                     {alert.acknowledged && (
                         <div className="flex items-center gap-2 bg-emerald-500/[0.06] border border-emerald-500/10 rounded-lg p-3">
                             <CheckCircle2 className="w-4 h-4 text-emerald-500" strokeWidth={1.5} />
-                            <span className="text-[12px] text-emerald-400">Acknowledged {alert.acknowledged_at && `— ${timeAgo(alert.acknowledged_at)}`}</span>
+                            <span className="text-[12px] text-emerald-400">تم الاعتراف {alert.acknowledged_at && `— ${timeAgo(alert.acknowledged_at)}`}</span>
                         </div>
                     )}
                 </div>
@@ -86,12 +86,12 @@ export default function AlertsPage() {
         <div className="space-y-4 animate-fade-in">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-[18px] font-semibold text-white tracking-tight">Alerts</h1>
-                    <p className="text-[12px] text-gray-600 mt-0.5">{total} total alerts</p>
+                    <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">التنبيهات</h1>
+                    <p className="text-[12px] text-gray-600 mt-0.5">إجمالي التنبيهات: {total}</p>
                 </div>
                 <div className="flex items-center gap-1.5 text-gray-600">
                     <Filter className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    <span className="text-[11px]">Filter</span>
+                    <span className="text-[11px]">تصفية</span>
                 </div>
             </div>
 
@@ -99,7 +99,7 @@ export default function AlertsPage() {
             <div className="flex flex-wrap gap-1.5">
                 <button onClick={() => setFilters({ severity: undefined })}
                     className={`px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all ${!filters.severity ? 'bg-blue-600/15 text-blue-400 ring-1 ring-blue-500/20' : 'bg-white/[0.02] text-gray-600 hover:text-gray-400'}`}>
-                    All
+                    الكل
                 </button>
                 {severities.map((s) => (
                     <button key={s} onClick={() => setFilters({ severity: s })}
@@ -110,7 +110,7 @@ export default function AlertsPage() {
                 <div className="flex-1" />
                 <button onClick={() => setFilters({ acknowledged: filters.acknowledged === false ? undefined : false })}
                     className={`px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all ${filters.acknowledged === false ? 'bg-red-500/10 text-red-400 ring-1 ring-red-500/20' : 'bg-white/[0.02] text-gray-600 hover:text-gray-400'}`}>
-                    Unacknowledged
+                    غير معترف بها
                 </button>
             </div>
 
@@ -119,18 +119,18 @@ export default function AlertsPage() {
                 <table className="w-full">
                     <thead>
                         <tr className="border-b border-white/[0.04]">
-                            {['Severity', 'Alert', 'Rule', 'Time', 'Status'].map((h) => (
-                                <th key={h} className="text-left px-4 py-3 table-header">{h}</th>
+                            {['الخطورة', 'التنبيه', 'القاعدة', 'الوقت', 'الحالة'].map((h) => (
+                                <th key={h} className="text-start px-4 py-3 table-header">{h}</th>
                             ))}
                         </tr>
                     </thead>
                     <tbody>
                         {isLoading ? (
-                            <tr><td colSpan={5} className="px-4 py-12 text-center text-gray-600 text-[13px]">Loading alerts...</td></tr>
+                            <tr><td colSpan={5} className="px-4 py-12 text-center text-gray-600 text-[13px]">جاري تحميل التنبيهات...</td></tr>
                         ) : alerts.length === 0 ? (
                             <tr><td colSpan={5} className="px-4 py-12 text-center">
                                 <AlertTriangle className="w-5 h-5 text-gray-700 mx-auto mb-2" strokeWidth={1.5} />
-                                <p className="text-[13px] text-gray-600">No alerts found</p>
+                                <p className="text-[13px] text-gray-600">لا توجد تنبيهات</p>
                             </td></tr>
                         ) : alerts.map((a) => (
                             <tr key={a.id} onClick={() => setSelected(a)}
@@ -146,8 +146,8 @@ export default function AlertsPage() {
                                 </td>
                                 <td className="px-4 py-3">
                                     {a.acknowledged
-                                        ? <span className="badge-low"><CheckCircle2 className="w-3 h-3" strokeWidth={1.5} /> Acked</span>
-                                        : <span className="badge-critical">Open</span>
+                                        ? <span className="badge-low"><CheckCircle2 className="w-3 h-3" strokeWidth={1.5} /> معترف بها</span>
+                                        : <span className="badge-critical">مفتوحة</span>
                                     }
                                 </td>
                             </tr>
@@ -160,10 +160,10 @@ export default function AlertsPage() {
             {pages > 1 && (
                 <div className="flex items-center justify-center gap-3">
                     <button onClick={() => setFilters({ page: Math.max(1, filters.page - 1) })}
-                        disabled={filters.page <= 1} className="btn-ghost text-[11px]">Previous</button>
+                        disabled={filters.page <= 1} className="btn-ghost text-[11px]">السابق</button>
                     <span className="text-[11px] text-gray-600">{filters.page} / {pages}</span>
                     <button onClick={() => setFilters({ page: Math.min(pages, filters.page + 1) })}
-                        disabled={filters.page >= pages} className="btn-ghost text-[11px]">Next</button>
+                        disabled={filters.page >= pages} className="btn-ghost text-[11px]">التالي</button>
                 </div>
             )}
 

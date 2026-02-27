@@ -1,0 +1,31 @@
+{
+    "nav": {
+        "dashboard": "لوحة القيادة",
+        "drones": "الطائرات",
+        "missions": "المهام",
+        "alerts": "التنبيهات",
+        "monitor": "المراقبة",
+        "settings": "إعدادات النظام"
+    },
+    "topbar": {
+        "search_placeholder": "البحث عن منتج",
+        "operator": "مشغل",
+        "logout": "تسجيل الخروج",
+        "language": "English"
+    },
+    "dashboard": {
+        "title": "نظرة عامة على لوحة القيادة",
+        "subtitle": "القياس عن بُعد التحليلي في الوقت الفعلي لعملياتك.",
+        "period_daily": "يومي",
+        "period_weekly": "أسبوعي",
+        "period_monthly": "شهري",
+        "active_drones": "الطائرات النشطة",
+        "active_missions": "المهام النشطة",
+        "total_alerts": "حالات التنبيه الإجمالية",
+        "avg_battery": "متوسط البطارية",
+        "alerts_by_rule": "التنبيهات حسب القاعدة",
+        "alerts_by_severity": "التنبيهات حسب الخطورة",
+        "top_detections": "أهم أنواع الاكتشافات",
+        "no_detections": "لا توجد اكتشافات مسجلة في هذه الفترة."
+    }
+}

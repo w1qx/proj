@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDroneStore } from '@/store/droneStore';
 import { statusColor, formatDateTime } from '@/utils/format';
-import { ArrowLeft, Radio, Radar, Cpu, MapPin, Calendar, Hash } from 'lucide-react';
+import { ArrowRight, Radio, Radar, Cpu, MapPin, Calendar, Hash } from 'lucide-react';
 
 export default function DroneDetailPage() {
     const { id } = useParams<{ id: string }>();
@@ -12,52 +12,52 @@ export default function DroneDetailPage() {
 
     useEffect(() => { if (id) fetchDrone(id).finally(() => setLoading(false)); }, [id]);
 
-    if (loading) return <div className="text-center py-16 text-gray-600 text-[13px]">Loading...</div>;
-    if (!selected) return <div className="text-center py-16 text-gray-600 text-[13px]">Drone not found</div>;
+    if (loading) return <div className="text-center py-16 text-gray-600 text-[13px]">جاري التحميل...</div>;
+    if (!selected) return <div className="text-center py-16 text-gray-600 text-[13px]">لم يتم العثور على الطائرة</div>;
 
     const d = selected;
     const fields = [
-        { icon: Hash, label: 'Status', value: d.status },
-        { icon: Cpu, label: 'Model', value: d.model || '—' },
-        { icon: MapPin, label: 'Facility', value: d.facility_id || '—' },
-        { icon: Calendar, label: 'Registered', value: formatDateTime(d.created_at) },
+        { icon: Hash, label: 'الحالة', value: d.status },
+        { icon: Cpu, label: 'الموديل', value: d.model || '—' },
+        { icon: MapPin, label: 'المنشأة', value: d.facility_id || '—' },
+        { icon: Calendar, label: 'تاريخ التسجيل', value: formatDateTime(d.created_at) },
     ];
 
     return (
         <div className="space-y-6 animate-fade-in">
-            <button onClick={() => navigate('/drones')} className="btn-ghost text-[11px] -ml-2">
-                <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Back to Fleet
+            <button onClick={() => navigate('/drones')} className="btn btn-ghost text-[11px] font-bold text-slate-400 hover:text-slate-800 -ms-2">
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} /> العودة إلى الأسطول
             </button>
 
-            <div className="card">
-                <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/10 flex items-center justify-center">
-                            <Radar className="w-6 h-6 text-blue-400" strokeWidth={1.5} />
+            <div className="card-glass">
+                <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                    <div className="flex items-center gap-5">
+                        <div className="w-14 h-14 rounded-2xl bg-blue-100 border border-blue-200 shadow-sm flex items-center justify-center">
+                            <Radar className="w-7 h-7 text-blue-500" strokeWidth={2} />
                         </div>
                         <div>
-                            <h1 className="text-[18px] font-semibold text-white tracking-tight">{d.name}</h1>
-                            <p className="text-[12px] text-gray-600 font-mono">{d.serial_number}</p>
+                            <h1 className="text-[18px] font-bold text-slate-800 tracking-tight">{d.name}</h1>
+                            <p className="text-[12px] text-slate-500 font-mono font-bold uppercase tracking-widest mt-1">{d.serial_number}</p>
                         </div>
                     </div>
-                    <span className={`${statusColor(d.status)} text-[11px]`}>{d.status}</span>
+                    <span className={`${statusColor(d.status)} text-[11px] self-start md:self-auto`}>{d.status}</span>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     {fields.map(({ icon: Icon, label, value }) => (
-                        <div key={label} className="bg-white/[0.02] rounded-lg p-4 border border-white/[0.03]">
-                            <div className="flex items-center gap-1.5 mb-1.5">
-                                <Icon className="w-3 h-3 text-gray-600" strokeWidth={1.5} />
-                                <span className="text-[9px] text-gray-600 uppercase tracking-wider">{label}</span>
+                        <div key={label} className="bg-white/50 backdrop-blur-md rounded-2xl p-5 border border-white/60 shadow-sm transition-all hover:bg-white/80">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Icon className="w-4 h-4 text-slate-400" strokeWidth={2} />
+                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{label}</span>
                             </div>
-                            <div className="text-[13px] font-medium text-white capitalize">{value}</div>
+                            <div className="text-[13px] font-bold text-slate-800 capitalize mt-1 truncate">{value}</div>
                         </div>
                     ))}
                 </div>
             </div>
 
-            <button onClick={() => navigate('/monitor', { state: { droneId: d.id } })} className="btn-primary">
-                <Radio className="w-4 h-4" strokeWidth={1.5} /> Open Live Monitor
+            <button onClick={() => navigate('/monitor', { state: { droneId: d.id } })} className="btn btn-primary w-full sm:w-auto shadow-xl hover:shadow-pink-500/40">
+                <Radio className="w-4 h-4" strokeWidth={2.5} /> فتح المراقبة الحية
             </button>
         </div>
     );

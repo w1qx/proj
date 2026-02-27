@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDroneStore } from '@/store/droneStore';
 import { statusColor, timeAgo } from '@/utils/format';
-import { Radar, ChevronRight, MapPin, Cpu, Clock } from 'lucide-react';
+import { Radar, ChevronLeft, MapPin, Cpu, Clock } from 'lucide-react';
 
 export default function DronesPage() {
     const { drones, isLoading, fetchDrones } = useDroneStore();
@@ -13,12 +13,12 @@ export default function DronesPage() {
     return (
         <div className="space-y-6 animate-fade-in">
             <div>
-                <h1 className="text-[18px] font-semibold text-white tracking-tight">Drone Fleet</h1>
-                <p className="text-[12px] text-gray-600 mt-0.5">{drones.length} registered drones</p>
+                <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">أسطول الطائرات</h1>
+                <p className="text-[12px] text-gray-600 mt-0.5">{drones.length} طائرة مسجلة</p>
             </div>
 
             {isLoading ? (
-                <div className="text-center py-16 text-gray-600 text-[13px]">Loading fleet...</div>
+                <div className="text-center py-16 text-gray-600 text-[13px]">جاري تحميل الأسطول...</div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {drones.map((d) => (
@@ -30,7 +30,7 @@ export default function DronesPage() {
                                         <Radar className="w-5 h-5 text-gray-600 group-hover:text-blue-400 transition-colors" strokeWidth={1.5} />
                                     </div>
                                     <div>
-                                        <h3 className="text-[13px] font-semibold text-white tracking-tight">{d.name}</h3>
+                                        <h3 className="text-[13px] font-semibold text-slate-800 tracking-tight">{d.name}</h3>
                                         <p className="text-[10px] text-gray-600 font-mono tracking-wide">{d.serial_number}</p>
                                     </div>
                                 </div>
@@ -57,8 +57,8 @@ export default function DronesPage() {
                             </div>
 
                             <div className="mt-4 pt-3 border-t border-white/[0.04] flex justify-between items-center">
-                                <span className="text-[11px] text-blue-500/70 group-hover:text-blue-400 transition-colors">View details</span>
-                                <ChevronRight className="w-3.5 h-3.5 text-gray-700 group-hover:text-blue-400 transition-colors" strokeWidth={1.5} />
+                                <span className="text-[11px] text-blue-500/70 group-hover:text-blue-400 transition-colors">عرض التفاصيل</span>
+                                <ChevronLeft className="w-3.5 h-3.5 text-gray-700 group-hover:text-blue-400 transition-colors" strokeWidth={1.5} />
                             </div>
                         </div>
                     ))}

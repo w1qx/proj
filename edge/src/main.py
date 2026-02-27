@@ -275,11 +275,23 @@ class Pipeline:
             "heading": 0.0,
             "detections": [
                 {
+                    "type": t.class_name,
+                    "confidence": round(t.confidence, 3),
+                    "bbox": {
+                        "x": int(t.bbox[0]), "y": int(t.bbox[1]),
+                        "w": int(t.bbox[2] - t.bbox[0]),
+                        "h": int(t.bbox[3] - t.bbox[1]),
+                    },
+                    "extra_meta": {"tracking_id": str(t.track_id)},
+                }
+                for t in tracks
+            ] if self.tracker else [
+                {
                     "type": d.class_name,
                     "confidence": round(d.confidence, 3),
                     "bbox": {
-                        "x": d.bbox[0], "y": d.bbox[1],
-                        "w": d.bbox[2] - d.bbox[0], "h": d.bbox[3] - d.bbox[1],
+                        "x": int(d.bbox[0]), "y": int(d.bbox[1]),
+                        "w": int(d.bbox[2] - d.bbox[0]), "h": int(d.bbox[3] - d.bbox[1]),
                     },
                 }
                 for d in detections

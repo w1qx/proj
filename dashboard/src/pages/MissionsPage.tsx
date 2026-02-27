@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '@/services/api';
 import type { Mission } from '@/types/api';
 import { formatDateTime } from '@/utils/format';
-import { Target, ChevronRight, Clock, Circle } from 'lucide-react';
+import { Target, ChevronLeft, Clock, Circle } from 'lucide-react';
 
 const statusBadge = (s: string) => s === 'active' ? 'badge-online' : s === 'completed' ? 'badge-operational' : 'badge-offline';
 
@@ -20,26 +20,26 @@ export default function MissionsPage() {
     return (
         <div className="space-y-4 animate-fade-in">
             <div>
-                <h1 className="text-[18px] font-semibold text-white tracking-tight">Missions</h1>
-                <p className="text-[12px] text-gray-600 mt-0.5">{missions.length} missions</p>
+                <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">المهام</h1>
+                <p className="text-[12px] text-gray-600 mt-0.5">{missions.length} مهمة</p>
             </div>
 
             <div className="card p-0 overflow-hidden">
                 <table className="w-full">
                     <thead>
                         <tr className="border-b border-white/[0.04]">
-                            {['Mission', 'Status', 'Started', 'Duration', ''].map((h) => (
-                                <th key={h} className="text-left px-4 py-3 table-header">{h}</th>
+                            {['المهمة', 'الحالة', 'بدأت', 'المدة', ''].map((h) => (
+                                <th key={h} className="text-start px-4 py-3 table-header">{h}</th>
                             ))}
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
-                            <tr><td colSpan={5} className="px-4 py-12 text-center text-gray-600 text-[13px]">Loading...</td></tr>
+                            <tr><td colSpan={5} className="px-4 py-12 text-center text-gray-600 text-[13px]">جاري التحميل...</td></tr>
                         ) : missions.length === 0 ? (
                             <tr><td colSpan={5} className="px-4 py-12 text-center">
                                 <Target className="w-5 h-5 text-gray-700 mx-auto mb-2" strokeWidth={1.5} />
-                                <p className="text-[13px] text-gray-600">No missions found</p>
+                                <p className="text-[13px] text-gray-600">لم يتم العثور على مهام</p>
                             </td></tr>
                         ) : missions.map((m) => (
                             <tr key={m.id} className="border-b border-white/[0.02] hover:bg-white/[0.015] cursor-pointer transition-colors"
@@ -51,7 +51,7 @@ export default function MissionsPage() {
                                         </div>
                                         <div>
                                             <div className="text-[12px] font-medium text-gray-300 font-mono">{m.id.slice(0, 8)}</div>
-                                            <div className="text-[10px] text-gray-600">Drone {m.drone_id.slice(0, 6)}</div>
+                                            <div className="text-[10px] text-gray-600">طائرة {m.drone_id.slice(0, 6)}</div>
                                         </div>
                                     </div>
                                 </td>
@@ -64,12 +64,12 @@ export default function MissionsPage() {
                                 </td>
                                 <td className="px-4 py-3 text-[12px]">
                                     {m.status === 'active'
-                                        ? <span className="flex items-center gap-1.5 text-emerald-400"><Circle className="w-2 h-2 fill-emerald-400" /> Active</span>
-                                        : <span className="text-gray-600">Completed</span>
+                                        ? <span className="flex items-center gap-1.5 text-emerald-400"><Circle className="w-2 h-2 fill-emerald-400" /> نشطة</span>
+                                        : <span className="text-gray-600">مكتملة</span>
                                     }
                                 </td>
                                 <td className="px-4 py-3">
-                                    <ChevronRight className="w-4 h-4 text-gray-700" strokeWidth={1.5} />
+                                    <ChevronLeft className="w-4 h-4 text-gray-700" strokeWidth={1.5} />
                                 </td>
                             </tr>
                         ))}

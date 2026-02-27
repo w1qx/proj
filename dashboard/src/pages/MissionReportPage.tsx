@@ -50,7 +50,7 @@ export default function MissionReportPage() {
                     <button onClick={() => navigate('/missions')} className="btn-ghost text-[11px] -ml-2 mb-2">
                         <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Back
                     </button>
-                    <h1 className="text-[18px] font-semibold text-white tracking-tight">Mission Report</h1>
+                    <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">Mission Report</h1>
                     <p className="text-[11px] text-gray-600 font-mono mt-0.5">{report.mission_id.slice(0, 12)}</p>
                 </div>
                 <button onClick={exportPDF} className="btn-primary text-[12px]">
@@ -63,7 +63,7 @@ export default function MissionReportPage() {
                 {stats.map(({ icon: Icon, label, value }) => (
                     <div key={label} className="card text-center">
                         <Icon className="w-4 h-4 text-gray-600 mx-auto mb-2" strokeWidth={1.5} />
-                        <div className="text-[20px] font-semibold text-white tracking-tight">{value}</div>
+                        <div className="text-[20px] font-semibold text-slate-800 tracking-tight">{value}</div>
                         <div className="text-[10px] text-gray-600 mt-0.5 uppercase tracking-wider">{label}</div>
                     </div>
                 ))}
@@ -71,7 +71,7 @@ export default function MissionReportPage() {
 
             {/* Chart */}
             {severityData.length > 0 && (
-                <div className="card">
+                <div className="card-glass">
                     <h3 className="text-[11px] font-medium text-gray-500 uppercase tracking-wider mb-4">Events by Severity</h3>
                     <ResponsiveContainer width="100%" height={180}>
                         <BarChart data={severityData} barCategoryGap="20%">
@@ -85,12 +85,12 @@ export default function MissionReportPage() {
             )}
 
             {/* Battery */}
-            <div className="card">
+            <div className="card-glass">
                 <h3 className="text-[11px] font-medium text-gray-500 uppercase tracking-wider mb-4">Battery Profile</h3>
                 <div className="flex items-center gap-4">
                     <div className="text-center w-16">
                         <Battery className="w-4 h-4 text-emerald-400 mx-auto mb-1" strokeWidth={1.5} />
-                        <div className="text-[16px] font-semibold text-white">{report.battery_start ?? '—'}%</div>
+                        <div className="text-[16px] font-semibold text-slate-800">{report.battery_start ?? '—'}%</div>
                         <div className="text-[9px] text-gray-600 uppercase">Start</div>
                     </div>
                     <div className="flex-1 h-2 bg-white/[0.03] rounded-full overflow-hidden">
@@ -99,7 +99,7 @@ export default function MissionReportPage() {
                     </div>
                     <div className="text-center w-16">
                         <Battery className="w-4 h-4 text-red-400 mx-auto mb-1" strokeWidth={1.5} />
-                        <div className="text-[16px] font-semibold text-white">{report.battery_end ?? '—'}%</div>
+                        <div className="text-[16px] font-semibold text-slate-800">{report.battery_end ?? '—'}%</div>
                         <div className="text-[9px] text-gray-600 uppercase">End</div>
                     </div>
                 </div>

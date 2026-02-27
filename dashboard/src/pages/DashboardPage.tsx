@@ -4,19 +4,19 @@ import type { StatsResponse } from '@/types/api';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Radar, Target, AlertTriangle, Battery, TrendingUp } from 'lucide-react';
 
-const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6'];
+const COLORS = ['#FF6B9E', '#FF8D7B', '#FFD166', '#06D6A0', '#118AB2'];
 
 function StatCard({ label, value, icon: Icon, color }: { label: string; value: string | number; icon: any; color: string }) {
     return (
-        <div className="card group hover:border-white/[0.08] transition-all duration-200">
-            <div className="flex items-center justify-between mb-3">
-                <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${color}`}>
-                    <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
+        <div className="card-glass group hover:border-white/80 transition-all duration-300">
+            <div className="flex items-center justify-between mb-4">
+                <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm ${color}`}>
+                    <Icon className="w-5 h-5" strokeWidth={2} />
                 </div>
-                <TrendingUp className="w-3.5 h-3.5 text-gray-700 group-hover:text-gray-500 transition-colors" strokeWidth={1.5} />
+                <TrendingUp className="w-4 h-4 text-slate-300 group-hover:text-amber-500 transition-colors" strokeWidth={2} />
             </div>
-            <div className="text-[22px] font-semibold text-white tracking-tight">{value}</div>
-            <div className="text-[11px] text-gray-500 mt-0.5 tracking-wide">{label}</div>
+            <div className="text-3xl font-black text-slate-800 tracking-tight">{value}</div>
+            <div className="text-xs text-slate-500 mt-1 uppercase tracking-widest font-bold">{label}</div>
         </div>
     );
 }
@@ -24,71 +24,94 @@ function StatCard({ label, value, icon: Icon, color }: { label: string; value: s
 export default function DashboardPage() {
     const [stats, setStats] = useState<StatsResponse | null>(null);
     const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+    const [detectionsPeriod, setDetectionsPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
 
     useEffect(() => {
-        api.get<StatsResponse>('/statistics', { params: { period } }).then((r) => setStats(r.data)).catch(() => { });
-    }, [period]);
+        let isMounted = true;
+        const fetchStats = () => {
+            api.get<StatsResponse>('/statistics', { params: { period, detections_period: detectionsPeriod } })
+                .then((r) => { if (isMounted) setStats(r.data); })
+                .catch(() => { });
+        };
+
+        fetchStats(); // Initial fetch
+        const interval = setInterval(fetchStats, 3000); // Poll every 3 seconds
+
+        return () => {
+            isMounted = false;
+            clearInterval(interval);
+        };
+    }, [period, detectionsPeriod]);
 
     const severityData = stats ? Object.entries(stats.alerts_by_severity).map(([name, value]) => ({ name, value })) : [];
     const ruleData = stats ? Object.entries(stats.alerts_by_rule).map(([name, value]) => ({ name, value })) : [];
 
     return (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-8 animate-fade-in max-w-7xl mx-auto">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-[18px] font-semibold text-white tracking-tight">Dashboard</h1>
-                    <p className="text-[12px] text-gray-600 mt-0.5">System overview and real-time statistics</p>
+                    <h1 className="text-3xl font-black text-slate-800 tracking-tight uppercase">نظرة عامة على لوحة القيادة</h1>
+                    <p className="text-sm text-slate-500 mt-1 font-medium">القياس عن بُعد التحليلي في الوقت الفعلي لعملياتك.</p>
                 </div>
-                <div className="flex gap-0.5 bg-white/[0.03] border border-white/[0.04] rounded-lg p-0.5">
-                    {(['daily', 'weekly', 'monthly'] as const).map((p) => (
+                <div className="flex gap-1 p-1 bg-white/40 backdrop-blur-md border border-white/60 rounded-full shadow-sm w-fit">
+                    {([['daily', 'يومي'], ['weekly', 'أسبوعي'], ['monthly', 'شهري']] as const).map(([p, label]) => (
                         <button key={p} onClick={() => setPeriod(p)}
-                            className={`px-3 py-1.5 rounded-md text-[11px] font-medium transition-all ${period === p ? 'bg-blue-600/20 text-blue-400' : 'text-gray-600 hover:text-gray-400'
+                            className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-300 ${period === p
+                                ? 'bg-white shadow-sm text-pink-600'
+                                : 'text-slate-500 hover:text-slate-800 hover:bg-white/60'
                                 }`}>
-                            {p.charAt(0).toUpperCase() + p.slice(1)}
+                            {label}
                         </button>
                     ))}
                 </div>
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <StatCard icon={Radar} label="Active Drones" value={stats?.active_drones ?? '—'} color="bg-blue-500/10 text-blue-400" />
-                <StatCard icon={Target} label="Active Missions" value={stats?.active_missions ?? '—'} color="bg-emerald-500/10 text-emerald-400" />
-                <StatCard icon={AlertTriangle} label="Total Alerts" value={stats?.total_alerts ?? '—'} color="bg-red-500/10 text-red-400" />
-                <StatCard icon={Battery} label="Avg Battery" value={stats?.avg_battery ? `${stats.avg_battery}%` : '—'} color="bg-amber-500/10 text-amber-400" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <StatCard icon={Radar} label="الطائرات النشطة" value={stats?.active_drones ?? '—'} color="bg-blue-100 text-blue-600" />
+                <StatCard icon={Target} label="المهام النشطة" value={stats?.active_missions ?? '—'} color="bg-emerald-100 text-emerald-600" />
+                <StatCard icon={AlertTriangle} label="حالات التنبيه الإجمالية" value={stats?.total_alerts ?? '—'} color="bg-pink-100 text-pink-600" />
+                <StatCard icon={Battery} label="متوسط البطارية" value={stats?.avg_battery ? `${stats.avg_battery}%` : '—'} color="bg-amber-100 text-amber-600" />
             </div>
 
             {/* Charts */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div className="card">
-                    <h3 className="text-[12px] font-medium text-gray-500 uppercase tracking-wider mb-4">Alerts by Rule</h3>
-                    <ResponsiveContainer width="100%" height={220}>
-                        <BarChart data={ruleData} barCategoryGap="20%">
-                            <XAxis dataKey="name" tick={{ fill: '#4b5563', fontSize: 10 }} axisLine={false} tickLine={false} />
-                            <YAxis tick={{ fill: '#4b5563', fontSize: 10 }} axisLine={false} tickLine={false} width={30} />
-                            <Tooltip contentStyle={{ background: '#1a1f2e', border: '1px solid rgba(255,255,255,.06)', borderRadius: 10, color: '#e5e7eb', fontSize: 12 }} cursor={{ fill: 'rgba(255,255,255,.02)' }} />
-                            <Bar dataKey="value" fill="#3b82f6" radius={[6, 6, 0, 0]} />
-                        </BarChart>
-                    </ResponsiveContainer>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="card-glass flex flex-col">
+                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">التنبيهات حسب القاعدة</h3>
+                    <div className="flex-1 min-h-[220px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={ruleData} barCategoryGap="25%">
+                                <XAxis dataKey="name" tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }} axisLine={false} tickLine={false} />
+                                <YAxis tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }} axisLine={false} tickLine={false} width={30} orientation="right" />
+                                <Tooltip
+                                    contentStyle={{ background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,1)', borderRadius: 16, color: '#1e293b', fontSize: 12, fontWeight: 'bold', boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}
+                                    cursor={{ fill: 'rgba(0,0,0,0.02)' }}
+                                />
+                                <Bar dataKey="value" fill="#FF8D7B" radius={[8, 8, 8, 8]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
                 </div>
 
-                <div className="card">
-                    <h3 className="text-[12px] font-medium text-gray-500 uppercase tracking-wider mb-4">Alerts by Severity</h3>
-                    <ResponsiveContainer width="100%" height={220}>
-                        <PieChart>
-                            <Pie data={severityData} cx="50%" cy="50%" innerRadius={55} outerRadius={80}
-                                dataKey="value" nameKey="name" paddingAngle={4} strokeWidth={0}>
-                                {severityData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                            </Pie>
-                            <Tooltip contentStyle={{ background: '#1a1f2e', border: '1px solid rgba(255,255,255,.06)', borderRadius: 10, color: '#e5e7eb', fontSize: 12 }} />
-                        </PieChart>
-                    </ResponsiveContainer>
-                    <div className="flex flex-wrap gap-4 justify-center mt-1">
+                <div className="card-glass flex flex-col">
+                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">التنبيهات حسب الخطورة</h3>
+                    <div className="flex-1 min-h-[220px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                                <Pie data={severityData} cx="50%" cy="50%" innerRadius={65} outerRadius={90}
+                                    dataKey="value" nameKey="name" paddingAngle={6} strokeWidth={0}>
+                                    {severityData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                                </Pie>
+                                <Tooltip contentStyle={{ background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,1)', borderRadius: 16, color: '#1e293b', fontSize: 12, fontWeight: 'bold', boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }} />
+                            </PieChart>
+                        </ResponsiveContainer>
+                    </div>
+                    <div className="flex flex-wrap gap-5 justify-center mt-4">
                         {severityData.map((d, i) => (
-                            <div key={d.name} className="flex items-center gap-1.5 text-[10px] text-gray-500">
-                                <div className="w-2 h-2 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />
-                                {d.name}: {d.value}
+                            <div key={d.name} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-600">
+                                <div className="w-2.5 h-2.5 rounded-full shadow-sm" style={{ background: COLORS[i % COLORS.length] }} />
+                                {d.name} <span className="text-slate-400 ms-1">({d.value})</span>
                             </div>
                         ))}
                     </div>
@@ -96,23 +119,43 @@ export default function DashboardPage() {
             </div>
 
             {/* Top detections */}
-            {stats?.top_detection_types && stats.top_detection_types.length > 0 && (
-                <div className="card">
-                    <h3 className="text-[12px] font-medium text-gray-500 uppercase tracking-wider mb-4">Top Detection Types</h3>
-                    <div className="space-y-3">
-                        {stats.top_detection_types.map((d) => {
-                            const max = stats.top_detection_types[0].count;
-                            return (
-                                <div key={d.type} className="flex items-center gap-3">
-                                    <span className="text-[12px] text-gray-400 w-24 truncate font-mono">{d.type}</span>
-                                    <div className="flex-1 h-1.5 bg-white/[0.03] rounded-full overflow-hidden">
-                                        <div className="h-full bg-gradient-to-r from-blue-600 to-blue-400 rounded-full transition-all duration-500" style={{ width: `${(d.count / max) * 100}%` }} />
-                                    </div>
-                                    <span className="text-[11px] text-gray-600 w-10 text-right font-mono">{d.count}</span>
-                                </div>
-                            );
-                        })}
+            {stats?.top_detection_types && (
+                <div className="card-glass">
+                    <div className="flex items-center justify-between mb-6">
+                        <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest">أهم أنواع الاكتشافات</h3>
+                        <div className="flex gap-1 p-1 bg-white/40 backdrop-blur-md border border-white/60 rounded-full shadow-sm w-fit">
+                            {([['daily', 'يومي'], ['weekly', 'أسبوعي'], ['monthly', 'شهري']] as const).map(([p, label]) => (
+                                <button key={p} onClick={() => setDetectionsPeriod(p)}
+                                    className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-300 ${detectionsPeriod === p
+                                        ? 'bg-white shadow-sm text-pink-600'
+                                        : 'text-slate-500 hover:text-slate-800 hover:bg-white/60'
+                                        }`}>
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
                     </div>
+
+                    {stats.top_detection_types.length > 0 ? (
+                        <div className="space-y-4">
+                            {stats.top_detection_types.map((d) => {
+                                const max = stats.top_detection_types[0].count;
+                                return (
+                                    <div key={d.type} className="flex items-center gap-4">
+                                        <span className="text-sm font-semibold text-slate-700 w-32 truncate">{d.type}</span>
+                                        <div className="flex-1 h-2 bg-black/5 rounded-full overflow-hidden shadow-inner flex flex-row-reverse">
+                                            <div className="h-full bg-gradient-to-l from-[#FF8D7B] to-[#FF6B9E] rounded-full transition-all duration-1000 ease-out" style={{ width: `${(d.count / max) * 100}%` }} />
+                                        </div>
+                                        <span className="text-sm font-bold text-slate-800 w-12 text-left">{d.count}</span>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="py-8 text-center text-slate-500 text-sm font-medium">
+                            لا توجد اكتشافات مسجلة في هذه الفترة.
+                        </div>
+                    )}
                 </div>
             )}
         </div>

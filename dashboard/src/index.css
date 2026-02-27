@@ -3,17 +3,16 @@
 @tailwind utilities;
 
 @layer base {
-  * {
-    @apply border-gray-800/60;
-  }
-
   body {
-    @apply bg-[#0B0E14] text-gray-200 antialiased;
+    /* Bryzos-style background gradient: Warm ivory to soft lavender/blue */
+    background: linear-gradient(135deg, #FFF3F0 0%, #F5F0F6 40%, #E6E9FC 100%);
+    background-attachment: fixed;
+    @apply text-slate-800 antialiased min-h-screen;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   ::selection {
-    @apply bg-blue-600/40 text-white;
+    @apply bg-pink-500/20 text-pink-900;
   }
 }
 
@@ -21,97 +20,102 @@
 
   /* ── Buttons ── */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium text-[13px] tracking-wide transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0B0E14];
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-bold text-[11px] uppercase tracking-wider transition-all duration-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white shadow-sm;
   }
 
   .btn-primary {
-    @apply btn bg-blue-600 text-white hover:bg-blue-500 active:bg-blue-700 focus:ring-blue-500 shadow-lg shadow-blue-600/20;
+    /* Bryzos pink/orange gradient button */
+    background: linear-gradient(90deg, #FF8D7B 0%, #FF6B9E 100%);
+    @apply text-white hover:brightness-110 active:scale-95 shadow-pink-500/30 shadow-lg border border-white/20;
   }
 
   .btn-danger {
-    @apply btn bg-red-600/90 text-white hover:bg-red-500 focus:ring-red-500;
+    @apply btn bg-red-500 text-white hover:bg-red-400 focus:ring-red-500 shadow-red-500/20;
   }
 
   .btn-ghost {
-    @apply btn bg-transparent text-gray-400 hover:bg-white/[0.04] hover:text-gray-200;
+    @apply btn bg-transparent text-slate-500 hover:bg-white/40 hover:text-slate-800 shadow-none;
   }
 
   .btn-outline {
-    @apply btn border border-gray-700/60 text-gray-400 hover:border-gray-600 hover:text-gray-200 hover:bg-white/[0.02];
+    /* Bryzos subtle pill buttons */
+    @apply btn bg-white/50 border border-white/60 text-slate-500 hover:bg-white/80 hover:text-slate-800 backdrop-blur-md shadow-sm;
   }
 
-  /* ── Cards ── */
+  /* ── Cards (Glassmorphism) ── */
   .card {
-    @apply bg-[#111621] border border-gray-800/40 rounded-xl p-5;
+    /* Standard Bryzos frosted card */
+    @apply bg-white/40 backdrop-blur-2xl border border-white/60 rounded-[28px] p-6 shadow-glass transition-all duration-300 overflow-hidden relative;
   }
 
   .card-glass {
-    @apply bg-white/[0.03] backdrop-blur-xl border border-white/[0.06] rounded-2xl;
+    /* Deeper frost for prominent components */
+    @apply bg-white/60 backdrop-blur-3xl border border-white/80 rounded-[32px] p-8 shadow-glass-deep;
   }
 
   /* ── Inputs ── */
   .input {
-    @apply w-full rounded-lg border border-gray-700/50 bg-white/[0.04] px-4 py-2.5 text-[13px] text-gray-200 placeholder-gray-600 focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 focus:outline-none transition-all duration-200;
+    @apply w-full rounded-2xl border border-white/60 bg-white/50 backdrop-blur-md px-5 py-3 text-[13px] text-slate-700 placeholder-slate-400 focus:border-purple-400/50 focus:bg-white/80 focus:ring-4 focus:ring-purple-400/10 focus:outline-none transition-all duration-300 shadow-sm hover:bg-white/60;
   }
 
   /* ── Badges ── */
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider;
+    @apply inline-flex items-center justify-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest shadow-sm;
   }
 
+  /* Matching the neon bright colors from Bryzos UI */
   .badge-critical {
-    @apply badge bg-red-500/10 text-red-400 ring-1 ring-red-500/20;
+    @apply badge bg-[#FF4949] text-white;
   }
 
   .badge-high {
-    @apply badge bg-orange-500/10 text-orange-400 ring-1 ring-orange-500/20;
+    @apply badge bg-[#FF8A4C] text-white;
   }
 
   .badge-medium {
-    @apply badge bg-amber-500/10 text-amber-400 ring-1 ring-amber-500/20;
+    @apply badge bg-[#FFD166] text-slate-800;
   }
 
   .badge-low {
-    @apply badge bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20;
+    @apply badge bg-[#06D6A0] text-white;
   }
 
   .badge-operational {
-    @apply badge bg-blue-500/10 text-blue-400 ring-1 ring-blue-500/20;
+    @apply badge bg-[#118AB2] text-white;
   }
 
   .badge-online {
-    @apply badge bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20;
+    /* The neon lime green "PAID" color */
+    @apply badge bg-[#CCFF00] text-slate-800 shadow-neon-online;
   }
 
   .badge-offline {
-    @apply badge bg-gray-500/10 text-gray-500 ring-1 ring-gray-500/20;
+    @apply badge bg-slate-200 text-slate-500;
   }
 
   /* ── Table ── */
   .table-header {
-    @apply text-[10px] text-gray-500 uppercase tracking-widest font-medium;
+    @apply text-[10px] text-slate-400 uppercase tracking-widest font-bold border-b border-black/5 pb-4;
   }
 }
 
-/* ── Leaflet dark override ── */
+/* ── Leaflet Bright Theme ── */
 .leaflet-container {
-  background: #0B0E14 !important;
-}
-
-.leaflet-tile-pane {
-  filter: brightness(0.55) invert(1) contrast(2.8) hue-rotate(200deg) saturate(0.25) brightness(0.75);
+  background: #E6E9FC !important;
+  border-radius: 24px;
 }
 
 .leaflet-control-zoom a {
-  background: #111621 !important;
-  color: #9ca3af !important;
-  border-color: rgba(55, 65, 81, .4) !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: #475569 !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(10px);
 }
 
 /* ── Scrollbar ── */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -119,12 +123,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(55, 65, 81, .5);
+  background: rgba(0, 0, 0, 0.1);
   border-radius: 100px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(75, 85, 99, .6);
+  background: rgba(0, 0, 0, 0.2);
 }
 
 /* ── Animations ── */
@@ -141,7 +145,7 @@
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(16px);
   }
 
   to {
@@ -150,42 +154,10 @@
   }
 }
 
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes pulse-dot {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: .4;
-  }
-}
-
 .animate-fade-in {
-  animation: fadeIn .25s ease-out;
+  animation: fadeIn .4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-slide-up {
-  animation: slideUp .3s ease-out;
-}
-
-.animate-slide-right {
-  animation: slideInRight .3s ease-out;
-}
-
-.animate-pulse-dot {
-  animation: pulse-dot 2s ease-in-out infinite;
+  animation: slideUp .5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
