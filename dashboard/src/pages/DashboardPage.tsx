@@ -60,7 +60,7 @@ export default function DashboardPage() {
                     {([['daily', t('dashboard.period_daily')], ['weekly', t('dashboard.period_weekly')], ['monthly', t('dashboard.period_monthly')]] as const).map(([p, label]) => (
                         <button key={p} onClick={() => setPeriod(p)}
                             className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-300 ${period === p
-                                ? 'bg-white shadow-sm text-pink-600'
+                                ? 'bg-white shadow-sm text-emerald-600'
                                 : 'text-slate-500 hover:text-slate-800 hover:bg-white/60'
                                 }`}>
                             {label}
@@ -73,7 +73,7 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <StatCard icon={Radar} label={t('dashboard.active_drones')} value={stats?.active_drones ?? '—'} color="bg-blue-100 text-blue-600" />
                 <StatCard icon={Target} label={t('dashboard.active_missions')} value={stats?.active_missions ?? '—'} color="bg-emerald-100 text-emerald-600" />
-                <StatCard icon={AlertTriangle} label={t('dashboard.total_alerts')} value={stats?.total_alerts ?? '—'} color="bg-pink-100 text-pink-600" />
+                <StatCard icon={AlertTriangle} label={t('dashboard.total_alerts')} value={stats?.total_alerts ?? '—'} color="bg-emerald-100 text-emerald-600" />
                 <StatCard icon={Battery} label={t('dashboard.avg_battery')} value={stats?.avg_battery ? `${stats.avg_battery}%` : '—'} color="bg-amber-100 text-amber-600" />
             </div>
 
@@ -129,7 +129,7 @@ export default function DashboardPage() {
                             {([['daily', t('dashboard.period_daily')], ['weekly', t('dashboard.period_weekly')], ['monthly', t('dashboard.period_monthly')]] as const).map(([p, label]) => (
                                 <button key={p} onClick={() => setDetectionsPeriod(p)}
                                     className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-300 ${detectionsPeriod === p
-                                        ? 'bg-white shadow-sm text-pink-600'
+                                        ? 'bg-white shadow-sm text-emerald-600'
                                         : 'text-slate-500 hover:text-slate-800 hover:bg-white/60'
                                         }`}>
                                     {label}
@@ -146,7 +146,7 @@ export default function DashboardPage() {
                                     <div key={d.type} className="flex items-center gap-4">
                                         <span className="text-sm font-semibold text-slate-700 w-32 truncate">{d.type}</span>
                                         <div className="flex-1 h-2 bg-black/5 rounded-full overflow-hidden shadow-inner flex flex-row-reverse">
-                                            <div className="h-full bg-gradient-to-l from-[#FF8D7B] to-[#FF6B9E] rounded-full transition-all duration-1000 ease-out" style={{ width: `${(d.count / max) * 100}%` }} />
+                                            <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000 ease-out" style={{ width: `${(d.count / max) * 100}%` }} />
                                         </div>
                                         <span className="text-sm font-bold text-slate-800 w-12 text-left">{d.count}</span>
                                     </div>

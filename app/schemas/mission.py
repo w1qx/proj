@@ -8,6 +8,14 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 
+class MissionCreate(BaseModel):
+    drone_id: uuid.UUID
+    notes: str | None = Field(None, max_length=1000)
+    scheduled_start_time: datetime | None = Field(None, description="Expected start time")
+    end_condition: str | None = Field(None, max_length=50, description="Condition to end mission early")
+    area_geojson: str | None = Field(None, description="GeoJSON of planned area")
+
+
 class MissionStart(BaseModel):
     drone_id: uuid.UUID
     notes: str | None = Field(None, max_length=1000)
@@ -24,8 +32,10 @@ class MissionResponse(BaseModel):
     drone_id: uuid.UUID
     operator_id: uuid.UUID
     status: str
-    started_at: datetime
+    started_at: datetime | None = None
     ended_at: datetime | None = None
+    scheduled_start_time: datetime | None = None
+    end_condition: str | None = None
     area_geojson: str | None = None
     notes: str | None = None
     created_at: datetime
@@ -38,8 +48,10 @@ class MissionReport(BaseModel):
     drone_id: uuid.UUID
     operator_id: uuid.UUID
     status: str
-    started_at: datetime
+    started_at: datetime | None = None
     ended_at: datetime | None = None
+    scheduled_start_time: datetime | None = None
+    end_condition: str | None = None
     duration_seconds: float | None = None
     area_geojson: str | None = None
     total_detections: int = 0

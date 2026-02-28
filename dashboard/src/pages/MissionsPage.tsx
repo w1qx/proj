@@ -4,29 +4,58 @@ import api from '@/services/api';
 import type { Mission } from '@/types/api';
 import { useTranslation } from 'react-i18next';
 import { formatDateTime } from '@/utils/format';
-import { Target, ChevronLeft, ChevronRight, Clock, Circle } from 'lucide-react';
+import { Target, ChevronLeft, ChevronRight, Clock, Circle, Plus, Trash2 } from 'lucide-react';
+import { useAuthStore } from '@/store/authStore';
+import CreateMissionModal from '@/components/missions/CreateMissionModal';
 
-const statusBadge = (s: string) => s === 'active' ? 'badge-online' : s === 'completed' ? 'badge-operational' : 'badge-offline';
+const statusBadge = (s: string) => s === 'active' ? 'badge-online' : s === 'completed' ? 'badge-operational' : s === 'pending' ? 'badge-low' : 'badge-offline';
 
 export default function MissionsPage() {
     const { t, i18n } = useTranslation();
     const [missions, setMissions] = useState<Mission[]>([]);
     const [loading, setLoading] = useState(true);
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const navigate = useNavigate();
+    const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
 
     const isRtl = i18n.language.startsWith('ar');
     const ChevronIcon = isRtl ? ChevronLeft : ChevronRight;
 
-    useEffect(() => {
+    const fetchMissions = () => {
+        setLoading(true);
         api.get('/missions').then((r) => setMissions(r.data?.items || r.data || []))
             .catch(() => { }).finally(() => setLoading(false));
+    };
+
+    const handleDelete = async (e: React.MouseEvent, missionId: string) => {
+        e.stopPropagation();
+        if (window.confirm(t('missions.confirm_delete') || 'Are you sure you want to delete this mission?')) {
+            try {
+                await api.delete(`/missions/${missionId}`);
+                fetchMissions();
+            } catch (err) {
+                console.error("Failed to delete mission", err);
+            }
+        }
+    };
+
+    useEffect(() => {
+        fetchMissions();
     }, []);
 
     return (
         <div className="space-y-4 animate-fade-in">
-            <div>
-                <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">{t('missions.title')}</h1>
-                <p className="text-[12px] text-gray-600 mt-0.5">{t('missions.count', { count: missions.length })}</p>
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">{t('missions.title')}</h1>
+                    <p className="text-[12px] text-gray-600 mt-0.5">{t('missions.count', { count: missions.length })}</p>
+                </div>
+                {isAdmin && (
+                    <button onClick={() => setIsCreateModalOpen(true)} className="btn-primary flex items-center gap-1.5 h-9 px-4 shadow-xl">
+                        <Plus className="w-4 h-4" />
+                        <span className="text-[12px] font-medium">{t('missions.create_mission')}</span>
+                    </button>
+                )}
             </div>
 
             <div className="card p-0 overflow-hidden">
@@ -70,17 +99,40 @@ export default function MissionsPage() {
                                 <td className="px-4 py-3 text-[12px]">
                                     {m.status === 'active'
                                         ? <span className="flex items-center gap-1.5 text-emerald-400"><Circle className="w-2 h-2 fill-emerald-400" /> {t('missions.status_active')}</span>
-                                        : <span className="text-gray-600">{t('missions.status_completed')}</span>
+                                        : m.status === 'completed'
+                                            ? <span className="text-gray-600">{t('missions.status_completed')}</span>
+                                            : <span className="text-gray-600">{t('missions.status_pending')}</span>
                                     }
                                 </td>
                                 <td className="px-4 py-3">
-                                    <ChevronIcon className="w-4 h-4 text-gray-700" strokeWidth={1.5} />
+                                    <div className="flex items-center gap-2">
+                                        {isAdmin && (
+                                            <button
+                                                onClick={(e) => handleDelete(e, m.id)}
+                                                className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                                title={t('missions.delete_mission')}
+                                            >
+                                                <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+                                            </button>
+                                        )}
+                                        <ChevronIcon className="w-4 h-4 text-gray-700" strokeWidth={1.5} />
+                                    </div>
                                 </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
+
+            {isCreateModalOpen && (
+                <CreateMissionModal
+                    onClose={() => setIsCreateModalOpen(false)}
+                    onSuccess={() => {
+                        setIsCreateModalOpen(false);
+                        fetchMissions();
+                    }}
+                />
+            )}
         </div>
     );
 }

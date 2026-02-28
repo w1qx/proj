@@ -16,9 +16,59 @@ from app.models.alert import Alert
 from app.models.mission import Mission, MissionStatus
 from app.models.telemetry import Detection, TelemetryLog
 from app.models.user import User
-from app.schemas.mission import MissionEnd, MissionReport, MissionResponse, MissionStart
+from app.schemas.common import PaginatedResponse
+from app.schemas.mission import MissionCreate, MissionEnd, MissionReport, MissionResponse, MissionStart
 
 router = APIRouter(prefix="/missions", tags=["Missions"])
+
+
+@router.post("", response_model=MissionResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=MissionResponse, status_code=status.HTTP_201_CREATED, include_in_schema=False)
+async def create_mission(
+    body: MissionCreate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+):
+    """Create a new pending mission."""
+    mission = Mission(
+        drone_id=body.drone_id,
+        operator_id=current_user.id,
+        status=MissionStatus.pending,
+        scheduled_start_time=body.scheduled_start_time,
+        end_condition=body.end_condition,
+        area_geojson=body.area_geojson,
+        notes=body.notes,
+    )
+    db.add(mission)
+    await db.flush()
+    await db.refresh(mission)
+    return mission
+
+
+@router.get("", response_model=PaginatedResponse[MissionResponse])
+@router.get("/", response_model=PaginatedResponse[MissionResponse], include_in_schema=False)
+async def list_missions(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+    page: int = 1,
+    page_size: int = 50,
+):
+    """List missions with pagination."""
+    query = select(Mission).order_by(Mission.created_at.desc())
+    
+    total = await db.scalar(select(func.count()).select_from(query.subquery()))
+    
+    query = query.offset((page - 1) * page_size).limit(page_size)
+    result = await db.execute(query)
+    missions = result.scalars().all()
+    
+    return PaginatedResponse(
+        items=list(missions),
+        total=total or 0,
+        page=page,
+        page_size=page_size,
+        pages=(total + page_size - 1) // page_size if total else 0
+    )
 
 
 @router.post("/start", response_model=MissionResponse, status_code=status.HTTP_201_CREATED)
@@ -133,3 +183,19 @@ async def get_mission_report(
         battery_usage=(battery_start - battery_end) if battery_start and battery_end else None,
         telemetry_count=tel_count or 0,
     )
+
+@router.delete("/{mission_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_mission(
+    mission_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+):
+    """Delete a mission."""
+    result = await db.execute(select(Mission).where(Mission.id == mission_id))
+    mission = result.scalar_one_or_none()
+    if not mission:
+        raise HTTPException(status_code=404, detail="Mission not found")
+    
+    # We allow deleting any mission. Ideally, active missions would be aborted first, but for now we delete.
+    await db.delete(mission)
+    await db.flush()

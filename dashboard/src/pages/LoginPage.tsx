@@ -23,7 +23,7 @@ export default function LoginPage() {
     return (
         <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
             {/* Background decorative glowing orbs */}
-            <div className="absolute top-1/4 left-1/4 -translate-x-1/2 w-[600px] h-[600px] bg-pink-500/10 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute top-1/4 left-1/4 -translate-x-1/2 w-[600px] h-[600px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
             <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none" />
 
             <div className="w-full max-w-[420px] relative z-10">
@@ -65,7 +65,7 @@ export default function LoginPage() {
                     </div>
 
                     <button type="submit" disabled={isLoading || !username || !password}
-                        className="btn btn-primary w-full h-14 text-sm shadow-xl hover:shadow-pink-500/40">
+                        className="btn btn-primary w-full h-14 text-sm shadow-xl hover:shadow-emerald-500/40">
                         {isLoading ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
                         ) : (

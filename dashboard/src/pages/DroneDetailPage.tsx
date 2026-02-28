@@ -61,7 +61,7 @@ export default function DroneDetailPage() {
                 </div>
             </div>
 
-            <button onClick={() => navigate('/monitor', { state: { droneId: d.id } })} className="btn btn-primary w-full sm:w-auto shadow-xl hover:shadow-pink-500/40">
+            <button onClick={() => navigate('/monitor', { state: { droneId: d.id } })} className="btn btn-primary w-full sm:w-auto shadow-xl hover:shadow-emerald-500/40">
                 <Radio className="w-4 h-4" strokeWidth={2.5} /> {t('drone_detail.open_monitor')}
             </button>
         </div>

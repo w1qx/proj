@@ -12,7 +12,7 @@
   }
 
   ::selection {
-    @apply bg-pink-500/20 text-pink-900;
+    @apply bg-emerald-500/20 text-emerald-900;
   }
 }
 
@@ -21,12 +21,13 @@
   /* ── Buttons ── */
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-bold text-[11px] uppercase tracking-wider transition-all duration-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white shadow-sm;
+    border-radius: 9999px !important;
   }
 
   .btn-primary {
-    /* Bryzos pink/orange gradient button */
-    background: linear-gradient(90deg, #FF8D7B 0%, #FF6B9E 100%);
-    @apply text-white hover:brightness-110 active:scale-95 shadow-pink-500/30 shadow-lg border border-white/20;
+    /* Solid Green Button */
+    background: #06D6A0;
+    @apply btn text-white hover:brightness-110 active:scale-95 shadow-[#06D6A0]/40 shadow-lg border border-white/20;
   }
 
   .btn-danger {

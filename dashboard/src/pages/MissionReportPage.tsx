@@ -4,17 +4,36 @@ import api from '@/services/api';
 import type { MissionReport } from '@/types/api';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { jsPDF } from 'jspdf';
-import { ArrowLeft, FileDown, Crosshair, Activity, Clock, Battery, Zap } from 'lucide-react';
+import { ArrowLeft, FileDown, Crosshair, Activity, Clock, Battery, Zap, Map as MapIcon } from 'lucide-react';
+import { MapContainer, TileLayer, Polyline, Marker } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
 
 export default function MissionReportPage() {
     const { id } = useParams<{ id: string }>();
     const [report, setReport] = useState<MissionReport | null>(null);
+    const [droneName, setDroneName] = useState<string>('');
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
 
     useEffect(() => {
-        if (id) api.get<MissionReport>(`/missions/${id}/report`).then((r) => setReport(r.data))
-            .catch(() => { }).finally(() => setLoading(false));
+        if (id) {
+            api.get<MissionReport>(`/missions/${id}/report`).then(async (r) => {
+                setReport(r.data);
+                try {
+                    const droneRes = await api.get(`/drones/${r.data.drone_id}`);
+                    if (droneRes.data && droneRes.data.name) {
+                        setDroneName(droneRes.data.name);
+                    } else {
+                        // fallback to listing drones if GET /drones/:id is not available
+                        const allDronesRes = await api.get(`/drones`);
+                        const d = allDronesRes.data.find((x: any) => x.id === r.data.drone_id);
+                        if (d) setDroneName(d.name);
+                    }
+                } catch (e) {
+                    // ignore if drone fetch fails
+                }
+            }).catch(() => { }).finally(() => setLoading(false));
+        }
     }, [id]);
 
     const exportPDF = () => {
@@ -43,6 +62,19 @@ export default function MissionReportPage() {
         { icon: Zap, label: 'Battery Used', value: report.battery_usage ? `${report.battery_usage}%` : '—' },
     ];
 
+    let routeCoordinates: [number, number][] = [];
+    if (report.area_geojson) {
+        try {
+            const geojson = typeof report.area_geojson === 'string' ? JSON.parse(report.area_geojson) : report.area_geojson;
+            if (geojson.coordinates) {
+                // GeoJSON is [lng, lat], Leaflet expects [lat, lng]
+                routeCoordinates = geojson.coordinates.map((coord: [number, number]) => [coord[1], coord[0]]);
+            }
+        } catch (e) {
+            console.error("Failed to parse area_geojson", e);
+        }
+    }
+
     return (
         <div className="space-y-6 animate-fade-in">
             <div className="flex items-center justify-between">
@@ -51,12 +83,39 @@ export default function MissionReportPage() {
                         <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Back
                     </button>
                     <h1 className="text-[18px] font-semibold text-slate-800 tracking-tight">Mission Report</h1>
-                    <p className="text-[11px] text-gray-600 font-mono mt-0.5">{report.mission_id.slice(0, 12)}</p>
+                    <p className="text-[11px] text-gray-600 font-mono mt-0.5">
+                        {droneName ? `Drone: ${droneName}` : `Drone ID: ${report.drone_id.slice(0, 8)}`} • Mission: {report.mission_id.slice(0, 8)}
+                    </p>
                 </div>
                 <button onClick={exportPDF} className="btn-primary text-[12px]">
                     <FileDown className="w-3.5 h-3.5" strokeWidth={1.5} /> Export PDF
                 </button>
             </div>
+
+            {/* Map Area */}
+            {routeCoordinates.length > 0 && (
+                <div className="card-glass overflow-hidden p-0 relative h-[300px]">
+                    <MapContainer
+                        center={routeCoordinates[0] || [25.276987, 55.296249]}
+                        zoom={14}
+                        className="w-full h-full z-0"
+                    >
+                        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                        <Polyline
+                            positions={routeCoordinates}
+                            color="#06D6A0"
+                            weight={4}
+                        />
+                        {routeCoordinates.map((pos, i) => (
+                            <Marker key={i} position={pos} />
+                        ))}
+                    </MapContainer>
+                    <div className="absolute top-4 left-4 z-[400] bg-white/90 backdrop-blur shadow-sm rounded-lg px-3 py-1.5 flex items-center gap-2">
+                        <MapIcon className="w-4 h-4 text-emerald-600" />
+                        <span className="text-[11px] font-bold text-slate-700 uppercase tracking-widest">Mission Route</span>
+                    </div>
+                </div>
+            )}
 
             {/* Summary */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

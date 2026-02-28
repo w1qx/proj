@@ -69,7 +69,7 @@ export default function Topbar() {
                             <Icon className="w-4 h-4" strokeWidth={active ? 2.5 : 2} />
                             {/* Alert Notification Badge */}
                             {to === '/alerts' && unread > 0 && (
-                                <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-pink-500 rounded-full ring-2 ring-white" />
+                                <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-white" />
                             )}
                         </NavLink>
                     );
