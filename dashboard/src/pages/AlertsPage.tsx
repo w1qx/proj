@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAlertStore } from '@/store/alertStore';
 import { useTranslation } from 'react-i18next';
 import { severityColor, formatDateTime, timeAgo } from '@/utils/format';
@@ -30,9 +31,9 @@ function AlertDetailModal({ alert, onClose }: { alert: Alert; onClose: () => voi
     const lon = typeof alert.evidence?.lon === 'number' ? (alert.evidence.lon as number) : undefined;
     const detections: any[] = Array.isArray(alert.evidence?.detections_details) ? alert.evidence.detections_details : [];
 
-    return (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={onClose}>
-            <div className="bg-white/80 backdrop-blur-3xl border border-white/80 shadow-glass-deep rounded-[32px] w-full max-w-lg p-0 animate-slide-up overflow-hidden" onClick={(e) => e.stopPropagation()}>
+    return createPortal(
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[9999] flex items-center justify-center p-4" onClick={onClose}>
+            <div className="bg-white/80 backdrop-blur-3xl border border-white/80 shadow-glass-deep rounded-[32px] w-full max-w-lg p-0 animate-slide-up overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
                 {/* Header */}
                 <div className="flex items-start justify-between p-5 pb-4 border-b border-black/5 bg-white/40">
                     <div>
@@ -49,7 +50,7 @@ function AlertDetailModal({ alert, onClose }: { alert: Alert; onClose: () => voi
                     </div>
                 </div>
 
-                <div className="p-5 space-y-4">
+                <div className="p-5 space-y-4 overflow-y-auto overflow-x-hidden">
                     {/* Meta */}
                     <div className="grid grid-cols-2 gap-3">
                         {[
@@ -126,7 +127,8 @@ function AlertDetailModal({ alert, onClose }: { alert: Alert; onClose: () => voi
                     )}
                 </div>
             </div>
-        </div >
+        </div >,
+        document.body
     );
 }
 

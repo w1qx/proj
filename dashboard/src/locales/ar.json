@@ -8,7 +8,7 @@
         "settings": "إعدادات النظام"
     },
     "topbar": {
-        "search_placeholder": "البحث عن منتج",
+        "search_placeholder": "البحث ",
         "operator": "مشغل",
         "logout": "تسجيل الخروج",
         "language": "English"

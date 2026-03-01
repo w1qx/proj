@@ -205,6 +205,8 @@ class BackendSender:
             await self._login()
             headers["Authorization"] = f"Bearer {self._token}"
             resp = await self._client.post(endpoint, json=payload, headers=headers)
+        if resp.status_code == 422:
+            logger.error("422 Data Error: %s -> payload=%s", resp.text, payload)
         resp.raise_for_status()
         return resp.json()
 

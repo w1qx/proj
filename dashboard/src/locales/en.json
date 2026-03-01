@@ -8,7 +8,7 @@
         "settings": "System Settings"
     },
     "topbar": {
-        "search_placeholder": "Search for a product",
+        "search_placeholder": "Search ",
         "operator": "Operator",
         "logout": "Logout",
         "language": "العربية"

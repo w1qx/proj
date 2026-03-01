@@ -45,7 +45,7 @@ class OnnxConfig(BaseModel):
 
 class DetectorConfig(BaseModel):
     backend: str = "onnx"
-    model_path: "models/yolov8n.onnx"
+    model_path: str = "models/yolov8n.onnx"
     input_size: List[int] = [640, 640]
     confidence_threshold: float = 0.35
     nms_threshold: float = 0.45

@@ -108,7 +108,7 @@ export default function LiveMonitorPage() {
                         <select
                             value={selectedDrone}
                             onChange={(e) => setSelectedDrone(e.target.value)}
-                            className="bg-[#080a10] border border-white/[0.04] text-[11px] text-gray-400 rounded px-2 py-0.5 outline-none"
+                            className="bg-white/40 border border-white/60 shadow-sm backdrop-blur-md text-[11px] font-medium text-slate-700 rounded-lg px-2 py-1 outline-none cursor-pointer hover:bg-white/50 transition-colors"
                         >
                             <option value="">{t('monitor.select_drone')}</option>
                             {drones.map(d => (
@@ -133,16 +133,16 @@ export default function LiveMonitorPage() {
                         <Video className="w-3.5 h-3.5 text-gray-600" strokeWidth={1.5} />
                         <span className="text-[11px] font-medium text-gray-500 uppercase tracking-wider">{t('monitor.video_feed')}</span>
                     </div>
-                    <div className="flex-1 bg-[#080a10] flex items-center justify-center relative">
+                    <div className="flex-1 bg-black/[0.03] shadow-inner flex items-center justify-center relative">
                         {videoFrame ? (
                             <img src={videoFrame} alt="Live feed" className="absolute inset-0 w-full h-full object-contain" />
                         ) : (
                             <div className="text-center">
-                                <div className="w-12 h-12 rounded-full bg-white/[0.02] border border-white/[0.04] flex items-center justify-center mx-auto mb-3">
-                                    <Radio className="w-5 h-5 text-gray-700" strokeWidth={1.5} />
+                                <div className="w-12 h-12 rounded-full bg-white/40 border border-white/60 shadow-sm flex items-center justify-center mx-auto mb-3">
+                                    <Radio className="w-5 h-5 text-gray-400" strokeWidth={1.5} />
                                 </div>
-                                <p className="text-[12px] text-gray-600">{t('monitor.waiting_stream')}</p>
-                                <p className="text-[10px] text-gray-700 mt-1">{t('monitor.select_connect')}</p>
+                                <p className="text-[12px] text-gray-500 font-medium">{t('monitor.waiting_stream')}</p>
+                                <p className="text-[10px] text-gray-400 mt-1">{t('monitor.select_connect')}</p>
                             </div>
                         )}
                     </div>

@@ -57,11 +57,10 @@ detector:
     - ""              # 27
     - suitcase        # 28 — carried item
     - ""              # 29
-    - ""              # 30
     - ""              # 31
-    - ""              # 32
+    - sports ball     # 32
     - ""              # 33
-    - ""              # 34
+    - baseball bat    # 34 — weapon/carried
     - ""              # 35
     - ""              # 36
     - ""              # 37
@@ -107,6 +106,7 @@ detector:
     - ""              # 77
     - ""              # 78
     - ""              # 79
+    - ""              # 80
   onnx:
     providers: ["CPUExecutionProvider"]
 
@@ -120,9 +120,9 @@ tracker:
 
 rules:
   battery_threshold: 20
-  crowd_threshold: 3            # Lower for testing
+  crowd_threshold: 1            # Trigger alerts for single detections for easier testing
   fire_types: ["fire", "smoke"]
-  weapon_types: ["knife", "scissors"]   # Use COCO objects for testing
+  weapon_types: ["knife", "baseball bat", "scissors"]   # Use COCO objects for testing
   vehicle_allowed_start: "06:00"
   vehicle_allowed_end: "22:00"
   cooldown_seconds: 15          # Short cooldown for demo
