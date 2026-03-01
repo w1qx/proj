@@ -42,7 +42,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                     user: {
                         id: payload.sub as string,
                         username,
-                        role: (payload.role as string) || 'operator',
+                        role: (payload.role as 'admin' | 'operator') || 'operator',
                         email: '',
                         is_active: true,
                         created_at: new Date().toISOString(),

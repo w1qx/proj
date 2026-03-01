@@ -18,17 +18,25 @@ from app.workers.celery_app import celery_app
 logger = get_logger(__name__)
 
 # Celery workers need their own async engine (separate process)
-_engine = create_async_engine(settings.database_url, pool_size=5)
-_session_factory = async_sessionmaker(_engine, class_=AsyncSession, expire_on_commit=False)
+_session_factory = None
 
+def get_session_factory():
+    global _session_factory
+    if _session_factory is None:
+        engine = create_async_engine(settings.database_url, pool_size=5)
+        _session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    return _session_factory
+
+
+_loop = None
 
 def _run_async(coro):
-    """Run an async function from a sync Celery task."""
-    loop = asyncio.new_event_loop()
-    try:
-        return loop.run_until_complete(coro)
-    finally:
-        loop.close()
+    """Run an async function from a sync Celery task using a global loop."""
+    global _loop
+    if _loop is None:
+        _loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(_loop)
+    return _loop.run_until_complete(coro)
 
 
 @celery_app.task(bind=True, max_retries=3, default_retry_delay=10)
@@ -41,8 +49,9 @@ async def _evaluate_alerts(telemetry_id: str):
     from app.models.telemetry import Detection, TelemetryLog
 
     redis_client = redis.asyncio.from_url(settings.redis_url, decode_responses=True)
+    Session = get_session_factory()
 
-    async with _session_factory() as db:
+    async with Session() as db:
         # Load telemetry
         result = await db.execute(
             select(TelemetryLog).where(TelemetryLog.id == telemetry_id)
@@ -66,6 +75,7 @@ async def _evaluate_alerts(telemetry_id: str):
             "lon": telemetry.lon,
             "alt": telemetry.alt,
             "battery_level": telemetry.battery_level,
+            "camera_frame_id": telemetry.camera_frame_id,
         }
 
         detections_list = [
@@ -103,8 +113,9 @@ def ingest_batch_telemetry(self, payload_list: list[dict]):
 
 async def _ingest_batch(payload_list: list[dict]):
     from app.models.telemetry import Detection, TelemetryLog
+    Session = get_session_factory()
 
-    async with _session_factory() as db:
+    async with Session() as db:
         for item in payload_list:
             telemetry = TelemetryLog(
                 drone_id=item["drone_id"],
@@ -147,7 +158,8 @@ async def _cleanup():
     from app.models.telemetry import TelemetryLog
 
     cutoff = datetime.now(UTC) - timedelta(days=90)
-    async with _session_factory() as db:
+    Session = get_session_factory()
+    async with Session() as db:
         result = await db.execute(
             delete(TelemetryLog).where(TelemetryLog.created_at < cutoff)
         )

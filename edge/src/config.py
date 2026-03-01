@@ -45,11 +45,11 @@ class OnnxConfig(BaseModel):
 
 class DetectorConfig(BaseModel):
     backend: str = "onnx"
-    model_path: str = "models/yolov8n.onnx"
+    model_path: "models/yolov8n.onnx"
     input_size: List[int] = [640, 640]
     confidence_threshold: float = 0.35
     nms_threshold: float = 0.45
-    classes: List[str] = ["person", "vehicle", "fire", "smoke", "weapon"]
+    classes: List[str] = ["person", "vehicle", "car", "truck", "fire", "smoke", "knife", "baseball bat", "scissors"]
     tflite: TFLiteConfig = TFLiteConfig()
     hailo: HailoConfig = HailoConfig()
     onnx: OnnxConfig = OnnxConfig()
@@ -66,9 +66,9 @@ class TrackerConfig(BaseModel):
 
 class RulesConfig(BaseModel):
     battery_threshold: int = 20
-    crowd_threshold: int = 5
+    crowd_threshold: int = 1
     fire_types: List[str] = ["fire", "smoke"]
-    weapon_types: List[str] = ["weapon"]
+    weapon_types: List[str] = ["knife", "baseball bat", "scissors"]
     vehicle_allowed_start: str = "06:00"
     vehicle_allowed_end: str = "22:00"
     cooldown_seconds: int = 300

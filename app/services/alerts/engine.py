@@ -85,6 +85,24 @@ class AlertEngine:
                     "1",
                 )
 
+            # Inject global contextual metadata into evidence for the frontend
+            evidence = candidate.evidence or {}
+            if "lat" in telemetry_dict and "lon" in telemetry_dict:
+                evidence["lat"] = telemetry_dict["lat"]
+                evidence["lon"] = telemetry_dict["lon"]
+            
+            # Attach incident frame capture if uploaded to StorageService
+            if telemetry_dict.get("camera_frame_id"):
+                raw_url = telemetry_dict["camera_frame_id"]
+                # For local dev: ensure the desktop browser can resolve docker's minio alias
+                evidence["image_url"] = raw_url.replace("minio:9000", "localhost:9000")
+            
+            # Inject actual detection details if the rule flagged specific detection IDs
+            detection_ids = evidence.get("detection_ids", [])
+            if detection_ids:
+                matched_dets = [d for d in detections_list if d.get("id") in detection_ids]
+                evidence["detections_details"] = matched_dets
+
             # ── Persist ──
             alert = Alert(
                 drone_id=drone_id,
@@ -93,7 +111,7 @@ class AlertEngine:
                 rule_type=candidate.rule_type,
                 title=candidate.title,
                 description=candidate.description,
-                evidence=candidate.evidence,
+                evidence=evidence,
             )
             db.add(alert)
             await db.flush()
@@ -115,6 +133,8 @@ class AlertEngine:
                     "drone_id": str(drone_id),
                     "mission_id": str(mission_id) if mission_id else None,
                     "timestamp": datetime.now(UTC).isoformat(),
+                    "lat": telemetry_dict.get("lat"),
+                    "lon": telemetry_dict.get("lon"),
                 })
                 await redis_client.publish(f"alerts:{drone_id}", payload)
                 await redis_client.publish("alerts:global", payload)

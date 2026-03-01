@@ -102,8 +102,24 @@ class BackendSender:
             try:
                 if payload_type == "telemetry":
                     await self._post(self.cfg.telemetry_endpoint, payload)
-                elif payload_type == "alert":
-                    await self._post(self.cfg.telemetry_endpoint, payload)
+                elif payload_type == "telemetry_with_image":
+                    telemetry_payload, frame_bytes = payload
+                    try:
+                        files = {"file": ("incident.jpg", frame_bytes, "image/jpeg")}
+                        headers = {"Authorization": f"Bearer {self._token}"} if self._token else {}
+                        resp = await self._client.post("/api/v1/media/upload", files=files, headers=headers)
+                        if resp.status_code in (200, 201):
+                            telemetry_payload["camera_frame_id"] = resp.json().get("url")
+                        elif resp.status_code == 401:
+                            await self._login()
+                            headers = {"Authorization": f"Bearer {self._token}"}
+                            resp = await self._client.post("/api/v1/media/upload", files=files, headers=headers)
+                            if resp.status_code in (200, 201):
+                                telemetry_payload["camera_frame_id"] = resp.json().get("url")
+                    except Exception as e:
+                        logger.error("Failed to upload snapshot: %s", e)
+                    
+                    await self._post(self.cfg.telemetry_endpoint, telemetry_payload)
                 elif payload_type == "video_frame":
                     import websockets
                     if ws is None:
@@ -308,6 +324,8 @@ class LaptopDemo:
         mock_battery = 85.0  # Simulated battery
         last_telemetry_time = 0.0
         telemetry_interval = 2.0  # Send to backend every 2 seconds
+        last_incident_upload_time = 0.0
+        incident_upload_cooldown = 10.0  # limit image uploads
 
         try:
             while True:
@@ -335,15 +353,22 @@ class LaptopDemo:
                 # ── Decision engine ──
                 threats = []
                 if rules_enabled:
-                    telemetry = {
+                    telemetry_meta = {
                         "battery_level": mock_battery,
                         "lat": self.config.gps.mock_lat,
                         "lon": self.config.gps.mock_lon,
                         "timestamp": time.time(),
                     }
-                    threats = self.decision_engine.evaluate(detections, tracks, telemetry)
+                    threats = self.decision_engine.evaluate(detections, tracks, telemetry_meta)
                     self._total_threats += len(threats)
 
+                # ── Annotate frame early for backend snapshots ──
+                annotated = draw_detections(
+                    frame, detections, tracks, threats,
+                    self.config.stream.overlay,
+                )
+
+                if rules_enabled:
                     for t in threats:
                         emoji = SEVERITY_EMOJI.get(t.severity, "⚪")
                         logger.warning(
@@ -351,22 +376,57 @@ class LaptopDemo:
                             emoji, t.severity, t.rule_type, t.title,
                         )
 
-                        # Send alert to backend
-                        if self.sender:
-                            self.sender.enqueue("alert", {
-                                "drone_id": self.config.drone.id,
-                                "rule_type": t.rule_type,
-                                "severity": t.severity,
-                                "title": t.title,
-                                "description": t.description,
-                                "evidence": t.evidence,
-                                "timestamp": datetime.now(timezone.utc).isoformat(),
-                                "gps": {
-                                    "lat": self.config.gps.mock_lat,
-                                    "lon": self.config.gps.mock_lon,
-                                    "alt": self.config.gps.mock_alt,
-                                },
-                            })
+                    # ── Capture Incident Frame and Upload ──
+                    if threats and self.sender and (time.time() - last_incident_upload_time) > incident_upload_cooldown:
+                        last_incident_upload_time = time.time()
+                        
+                        telemetry_payload = {
+                            "drone_id": self.config.drone.id,
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "gps": {
+                                "lat": self.config.gps.mock_lat,
+                                "lon": self.config.gps.mock_lon,
+                                "alt": self.config.gps.mock_alt,
+                            },
+                            "battery_level": round(mock_battery, 1),
+                            "velocity": 0.0,
+                            "heading": 0.0,
+                            "detections": [
+                                {
+                                    "type": t.class_name,
+                                    "confidence": round(t.confidence, 3),
+                                    "bbox": {
+                                        "x": int(t.bbox[0]), "y": int(t.bbox[1]),
+                                        "w": int(t.bbox[2] - t.bbox[0]),
+                                        "h": int(t.bbox[3] - t.bbox[1]),
+                                    },
+                                    "extra_meta": {"tracking_id": str(t.track_id)},
+                                }
+                                for t in tracks
+                            ] if self.tracker else [
+                                {
+                                    "type": d.class_name,
+                                    "confidence": round(d.confidence, 3),
+                                    "bbox": {
+                                        "x": int(d.bbox[0]), "y": int(d.bbox[1]),
+                                        "w": int(d.bbox[2] - d.bbox[0]),
+                                        "h": int(d.bbox[3] - d.bbox[1]),
+                                    },
+                                }
+                                for d in detections
+                            ],
+                        }
+                        if self.sender.mission_id:
+                            telemetry_payload["mission_id"] = self.sender.mission_id
+                        
+                        # Encode high quality JPEG snapshot
+                        ret_enc, buffer = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
+                        if ret_enc:
+                            self.sender.enqueue("telemetry_with_image", (telemetry_payload, buffer.tobytes()))
+                            self._sent_to_backend += 1
+                            
+                        # Reset periodic timer so we don't spam telemetry immediately after
+                        last_telemetry_time = time.time()
 
                 # ── Send telemetry to backend periodically ──
                 now = time.time()
@@ -412,12 +472,6 @@ class LaptopDemo:
                         telemetry_payload["mission_id"] = self.sender.mission_id
                     self.sender.enqueue("telemetry", telemetry_payload)
                     self._sent_to_backend += 1
-
-                # ── Annotate frame ──
-                annotated = draw_detections(
-                    frame, detections, tracks, threats,
-                    self.config.stream.overlay,
-                )
 
                 # FPS calculation
                 elapsed = time.monotonic() - t0

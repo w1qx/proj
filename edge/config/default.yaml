@@ -30,9 +30,13 @@ detector:
   classes:
     - person
     - vehicle
+    - car
+    - truck
     - fire
     - smoke
-    - weapon
+    - knife
+    - baseball bat
+    - scissors
   # Backend-specific
   tflite:
     delegate: "cpu"             # cpu | edgetpu
@@ -55,9 +59,9 @@ tracker:
 # ── Decision Engine (Threat Rules) ────────────────────────
 rules:
   battery_threshold: 20         # percent → OPERATIONAL alert
-  crowd_threshold: 5            # persons in frame → HIGH alert
+  crowd_threshold: 1            # persons in frame → HIGH alert
   fire_types: ["fire", "smoke"]
-  weapon_types: ["weapon"]
+  weapon_types: ["knife", "baseball bat", "scissors"]
   vehicle_allowed_start: "06:00"
   vehicle_allowed_end: "22:00"
   cooldown_seconds: 300         # Per rule-type dedup cooldown

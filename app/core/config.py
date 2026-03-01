@@ -54,7 +54,7 @@ class Settings(BaseSettings):
 
     # ── Alert Engine ─────────────────────────────────────
     alert_battery_threshold: int = 20
-    alert_crowd_threshold: int = 5
+    alert_crowd_threshold: int = 1
     alert_cooldown_seconds: int = 300
     alert_vehicle_allowed_start: str = "06:00"
     alert_vehicle_allowed_end: str = "22:00"

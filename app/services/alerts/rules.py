@@ -95,7 +95,7 @@ class FireDetectionRule(BaseRule):
 class WeaponDetectionRule(BaseRule):
     """Fires on weapon-like object detection."""
 
-    WEAPON_TYPES = {"weapon", "gun", "knife", "rifle", "firearm"}
+    WEAPON_TYPES = {"weapon", "gun", "knife", "rifle", "firearm", "scissors", "baseball bat", "sports bat"}
 
     def evaluate(self, telemetry: dict, detections: list[dict], context: dict | None = None) -> AlertCandidate | None:
         weapon_dets = [d for d in detections if d.get("type", "").lower() in self.WEAPON_TYPES]

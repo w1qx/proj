@@ -95,3 +95,20 @@ async def acknowledge_alert(
     await db.flush()
     await db.refresh(alert)
     return alert
+
+
+@router.delete("/{alert_id}", status_code=204)
+async def delete_alert(
+    alert_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    _current_user: Annotated[User, Depends(get_current_user)],
+):
+    """Delete an alert (e.g., false positive)."""
+    result = await db.execute(select(Alert).where(Alert.id == alert_id))
+    alert = result.scalar_one_or_none()
+    if not alert:
+        raise HTTPException(status_code=404, detail="Alert not found")
+
+    await db.delete(alert)
+    await db.commit()
+

@@ -113,6 +113,8 @@
         "filter_unacked": "Unacknowledged",
         "th_severity": "Severity",
         "th_alert": "Alert",
+        "th_rule": "Rule",
+        "th_time": "Time",
         "th_status": "Status",
         "loading": "Loading alerts...",
         "not_found": "No alerts",

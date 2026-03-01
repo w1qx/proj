@@ -19,6 +19,7 @@ interface AlertState {
     setFilters: (f: Partial<AlertFilters>) => void;
     addLiveAlert: (a: AlertWSPayload) => void;
     acknowledgeAlert: (id: string, notes?: string) => Promise<void>;
+    deleteAlert: (id: string) => Promise<void>;
     clearLive: () => void;
 }
 
@@ -52,6 +53,11 @@ export const useAlertStore = create<AlertState>((set, get) => ({
     acknowledgeAlert: async (id, notes) => {
         await api.patch(`/alerts/${id}/acknowledge`, { notes });
         set((s) => ({ alerts: s.alerts.map((a) => a.id === id ? { ...a, acknowledged: true } : a) }));
+    },
+
+    deleteAlert: async (id) => {
+        await api.delete(`/alerts/${id}`);
+        set((s) => ({ alerts: s.alerts.filter((a) => a.id !== id), total: s.total - 1 }));
     },
 
     clearLive: () => set({ liveAlerts: [], unreadCount: 0 }),

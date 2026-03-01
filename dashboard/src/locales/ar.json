@@ -113,6 +113,8 @@
         "filter_unacked": "غير معترف بها",
         "th_severity": "الخطورة",
         "th_alert": "التنبيه",
+        "th_rule": "القاعدة",
+        "th_time": "الوقت",
         "th_status": "الحالة",
         "loading": "جاري تحميل التنبيهات...",
         "not_found": "لا توجد تنبيهات",
