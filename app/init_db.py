@@ -18,12 +18,12 @@ async def init_db():
             db.add(user.User(
                 username="admin",
                 email="admin@droneguard.local",
-                hashed_password=hash_password("Admin1234!"),
+                hashed_password=hash_password(__import__("os").environ["ADMIN_PASSWORD"]),
                 role=user.UserRole.admin,
                 is_active=True
             ))
             await db.commit()
-            print("Admin user created successfully! (Username: admin | Password: Admin1234!)")
+
         else:
             print("Admin user already exists. Skipping.")
 
