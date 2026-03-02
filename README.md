@@ -73,29 +73,10 @@ Services started:
 docker-compose exec api alembic upgrade head
 ```
 
-### 4. Create Initial Admin User
+### 4. Initialize Database (Admin & Drones)
 
 ```bash
-docker-compose exec api python -c "
-import asyncio
-from app.core.database import async_session_factory
-from app.core.security import hash_password
-from app.models.user import User, UserRole
-
-async def create_admin():
-    async with async_session_factory() as db:
-        user = User(
-            username='admin',
-            email='admin@drone-security.local',
-            hashed_password=hash_password('admin123!'),
-            role=UserRole.admin,
-        )
-        db.add(user)
-        await db.commit()
-        print(f'Admin created: {user.id}')
-
-asyncio.run(create_admin())
-"
+docker-compose exec api python -m app.init_db
 ```
 
 ### 5. Test the API

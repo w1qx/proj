@@ -27,5 +27,20 @@ async def init_db():
         else:
             print("Admin user already exists. Skipping.")
 
+        print("Seeding default drones...")
+        # Check if drones exist
+        drone_count = await db.scalar(select(drone.Drone).limit(1))
+        if not drone_count:
+            drones = [
+                drone.Drone(name="Alpha-1", serial_number="SN-A1-001", status=drone.DroneStatus.active, model="DJI Mavic 3 Enterprise"),
+                drone.Drone(name="Bravo-2", serial_number="SN-B2-042", status=drone.DroneStatus.active, model="Parrot Anafi USA"),
+                drone.Drone(name="Charlie-3", serial_number="SN-C3-118", status=drone.DroneStatus.maintenance, model="Skydio X2E")
+            ]
+            db.add_all(drones)
+            await db.commit()
+            print("Successfully added 3 default drones to the registry!")
+        else:
+            print("Drones already exist. Skipping.")
+
 if __name__ == "__main__":
     asyncio.run(init_db())
