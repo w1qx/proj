@@ -49,7 +49,16 @@ class DetectorConfig(BaseModel):
     input_size: List[int] = [640, 640]
     confidence_threshold: float = 0.35
     nms_threshold: float = 0.45
-    classes: List[str] = ["person", "vehicle", "car", "truck", "fire", "smoke", "knife", "baseball bat", "scissors"]
+    classes: List[str] = [
+        "person", "bicycle", "car", "motorcycle", "", "bus", "", "truck", "", "",
+        "", "", "", "", "", "", "", "", "", "",
+        "", "", "", "", "", "", "", "", "", "",
+        "", "", "", "", "baseball bat", "", "", "", "", "",
+        "", "", "", "knife", "", "", "", "", "", "",
+        "", "", "", "", "", "", "", "", "", "",
+        "", "", "", "", "", "", "", "", "", "",
+        "", "", "", "", "", "", "scissors", "", "", ""
+    ]
     tflite: TFLiteConfig = TFLiteConfig()
     hailo: HailoConfig = HailoConfig()
     onnx: OnnxConfig = OnnxConfig()

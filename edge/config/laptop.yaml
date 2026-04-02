@@ -31,11 +31,11 @@ detector:
     - bicycle         #  1 — vehicle
     - car             #  2 — vehicle
     - motorcycle      #  3 — vehicle
-    - ""              #  4 — airplane (skip)
+    - ""              #  4
     - bus             #  5 — vehicle
-    - ""              #  6 — train (skip)
+    - ""              #  6
     - truck           #  7 — vehicle
-    - ""              #  8 — boat (skip)
+    - ""              #  8
     - ""              #  9
     - ""              # 10
     - ""              # 11
@@ -51,14 +51,15 @@ detector:
     - ""              # 21
     - ""              # 22
     - ""              # 23
-    - backpack        # 24 — carried item
-    - umbrella        # 25 — carried item
-    - handbag         # 26 — carried item
+    - ""              # 24
+    - ""              # 25
+    - ""              # 26
     - ""              # 27
-    - suitcase        # 28 — carried item
+    - ""              # 28
     - ""              # 29
+    - ""              # 30
     - ""              # 31
-    - sports ball     # 32
+    - ""              # 32
     - ""              # 33
     - baseball bat    # 34 — weapon/carried
     - ""              # 35
@@ -93,7 +94,7 @@ detector:
     - ""              # 64
     - ""              # 65
     - ""              # 66
-    - cell phone      # 67 — carried item
+    - ""              # 67
     - ""              # 68
     - ""              # 69
     - ""              # 70
@@ -106,7 +107,6 @@ detector:
     - ""              # 77
     - ""              # 78
     - ""              # 79
-    - ""              # 80
   onnx:
     providers: ["CPUExecutionProvider"]
 
